@@ -85,7 +85,7 @@ export function Navigation() {
           <div className="hidden md:flex items-center space-x-3">
             <Button
               variant="ghost"
-              onClick={() => router.push("/admin")}
+              onClick={() => router.push("/login")}
               className="dark:text-neutral-300 text-neutral-700 
               dark:hover:text-white hover:text-neutral-900 
               dark:hover:bg-neutral-800 hover:bg-neutral-200 font-semibold px-6"

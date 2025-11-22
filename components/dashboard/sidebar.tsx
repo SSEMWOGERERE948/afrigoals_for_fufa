@@ -15,14 +15,17 @@ import {
   Building2,
   Video,
 } from "lucide-react";
-import { UserRole } from "@/lib/supabase";
+import { UserRole } from "@/types/service";
 
 interface SidebarProps {
   role: UserRole;
 }
 
-const roleNavigation = {
-  admin: [
+const roleNavigation: Record<
+  UserRole,
+  Array<{ name: string; href: string; icon: any }>
+> = {
+  afrigoals_admin: [
     { name: "Dashboard", href: "/admin", icon: Home },
     { name: "Leagues", href: "/admin/leagues", icon: Trophy },
     { name: "Clubs", href: "/admin/clubs", icon: Building2 },
@@ -30,7 +33,7 @@ const roleNavigation = {
     { name: "News Management", href: "/admin/news", icon: Newspaper },
     { name: "Settings", href: "/admin/settings", icon: Settings },
   ],
-  league_manager: [
+  league: [
     { name: "Dashboard", href: "/league-manager", icon: Home },
     { name: "My League", href: "/league-manager/league", icon: Trophy },
     { name: "Clubs", href: "/league-manager/clubs", icon: Building2 },
@@ -47,29 +50,29 @@ const roleNavigation = {
     { name: "Statistics", href: "/club-manager/stats", icon: BarChart3 },
     { name: "Settings", href: "/club-manager/settings", icon: Settings },
   ],
-  user: [
-    { name: "Dashboard", href: "/dashboard", icon: Home },
-    { name: "Matches", href: "/dashboard/matches", icon: CalendarDays },
-    { name: "News", href: "/dashboard/news", icon: Newspaper },
-    { name: "Statistics", href: "/dashboard/stats", icon: BarChart3 },
-    { name: "Settings", href: "/dashboard/settings", icon: Settings },
-  ],
 };
 
 export function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
-  const navigation = roleNavigation[role] || roleNavigation.user;
+  const navigation = roleNavigation[role] || roleNavigation.club_manager;
+
+  const getRoleLabel = (role: UserRole) => {
+    const labels: Record<UserRole, string> = {
+      afrigoals_admin: "Admin",
+      league: "League Manager",
+      club_manager: "Club Manager",
+    };
+    return labels[role] || "User";
+  };
 
   return (
-    <div className="flex flex-col h-full bg-gradient-to-b from-primary-600 via-primary-500 to-primary-600 shadow-2xl">
+    <div className="flex flex-col h-full bg-gradient-to-b from-primary via-primary/90 to-primary shadow-2xl">
       <div className="p-6 border-b border-white/10 backdrop-blur-sm">
         <Link href="/" className="flex items-center space-x-3 group">
           <div className="relative">
             <div className="absolute inset-0 bg-white rounded-xl blur-md opacity-30 group-hover:opacity-50 transition-opacity" />
             <div className="relative w-12 h-12 rounded-xl bg-white flex items-center justify-center shadow-lg">
-              <span className="text-primary-600 font-extrabold text-2xl">
-                A
-              </span>
+              <span className="text-primary font-extrabold text-2xl">A</span>
             </div>
           </div>
           <div className="flex flex-col">
@@ -85,7 +88,8 @@ export function Sidebar({ role }: SidebarProps) {
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
+            pathname === item.href ||
+            (pathname.startsWith(item.href + "/") && item.href !== "/");
 
           return (
             <Link
@@ -94,7 +98,7 @@ export function Sidebar({ role }: SidebarProps) {
               className={cn(
                 "group flex items-center space-x-3 px-4 py-3.5 rounded-xl transition-all duration-200 relative overflow-hidden",
                 isActive
-                  ? "bg-white text-primary-600 shadow-lg"
+                  ? "bg-white text-primary shadow-lg"
                   : "text-white/90 hover:bg-white/10 hover:text-white backdrop-blur-sm",
               )}
             >
@@ -103,19 +107,19 @@ export function Sidebar({ role }: SidebarProps) {
                 size={20}
                 className={cn(
                   "relative z-10 transition-transform group-hover:scale-110",
-                  isActive ? "text-primary-600" : "text-white/90",
+                  isActive ? "text-primary" : "text-white/90",
                 )}
               />
               <span
                 className={cn(
                   "relative z-10 font-semibold",
-                  isActive ? "text-primary-600" : "text-white/90",
+                  isActive ? "text-primary" : "text-white/90",
                 )}
               >
                 {item.name}
               </span>
               {isActive && (
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary-600 rounded-l-full" />
+                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-l-full" />
               )}
             </Link>
           );
@@ -128,8 +132,8 @@ export function Sidebar({ role }: SidebarProps) {
             <Shield size={20} className="text-white" />
           </div>
           <div className="flex flex-col">
-            <span className="text-white font-semibold text-sm capitalize">
-              {role.replace("_", " ")}
+            <span className="text-white font-semibold text-sm">
+              {getRoleLabel(role)}
             </span>
             <span className="text-white/70 text-xs">Active Session</span>
           </div>

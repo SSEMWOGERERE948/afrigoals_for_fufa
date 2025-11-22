@@ -1,10 +1,12 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Sidebar } from "./sidebar";
 import { DashboardHeader } from "./header";
-import { mockUsers } from "@/lib/mock-api";
 import { useRouter, usePathname } from "next/navigation";
+import { getCurrentUser } from "@/core/service";
+import { User } from "@/types/service";
+import { Loader2 } from "lucide-react";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -13,30 +15,74 @@ interface DashboardLayoutProps {
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const getMockUser = () => {
-    if (pathname.startsWith("/admin")) return mockUsers[0];
-    if (pathname.startsWith("/league-manager")) return mockUsers[1];
-    if (pathname.startsWith("/club-manager")) return mockUsers[2];
-    return mockUsers[0];
+  useEffect(() => {
+    loadUser();
+  }, []);
+
+  const loadUser = async () => {
+    try {
+      const response = await getCurrentUser();
+      setUser(response);
+      // Redirect to appropriate dashboard based on role
+      if (
+        response.role === "afrigoals_admin" &&
+        !pathname.startsWith("/admin")
+      ) {
+        router.push("/admin");
+      } else if (
+        response.role === "league" &&
+        !pathname.startsWith("/league-manager")
+      ) {
+        router.push("/league-manager");
+      } else if (
+        response.role === "club_manager" &&
+        !pathname.startsWith("/club-manager")
+      ) {
+        router.push("/club-manager");
+      }
+    } catch (error) {
+      console.error("Failed to load user:", error);
+      router.push("/login");
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const user = getMockUser();
 
   const handleSignOut = async () => {
-    router.push("/");
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    router.push("/login");
   };
 
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background">
+        <div className="text-center space-y-4">
+          <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+          <p className="text-muted-foreground">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
   return (
-    <div className="flex h-screen bg-neutral-950">
-      <div className="w-64 flex-shrink-0">
+    <div className="flex h-screen bg-background">
+      <div className="w-64 flex-shrink-0 border-r border-border">
         <Sidebar role={user.role} />
       </div>
 
       <div className="flex-1 flex flex-col overflow-hidden">
         <DashboardHeader user={user} onSignOut={handleSignOut} />
-
-        <main className="flex-1 overflow-y-auto p-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-6 bg-muted/20">
+          {children}
+        </main>
       </div>
     </div>
   );

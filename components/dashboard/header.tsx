@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User } from "@/lib/supabase";
+import { User } from "@/types/service";
 
 interface HeaderProps {
   user: User;
@@ -20,11 +20,16 @@ interface HeaderProps {
 }
 
 export function DashboardHeader({ user, onSignOut }: HeaderProps) {
-  const initials = user.full_name
-    .split(" ")
-    .map((n) => n[0])
-    .join("")
-    .toUpperCase();
+  const initials =
+    user.email.split("@")[0].charAt(0) +
+    " " +
+    user.email
+      .split("@")[0]
+      .charAt(user.email.split("@")[0].length)
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
 
   return (
     <header className="h-16 bg-neutral-900 border-b border-neutral-800 flex items-center justify-between px-6">
@@ -55,14 +60,17 @@ export function DashboardHeader({ user, onSignOut }: HeaderProps) {
           <DropdownMenuTrigger asChild>
             <button className="flex items-center space-x-3 hover:opacity-80 transition-opacity">
               <Avatar>
-                <AvatarImage src={user.avatar_url} />
                 <AvatarFallback className="bg-primary-500 text-white">
                   {initials}
                 </AvatarFallback>
               </Avatar>
               <div className="text-left">
                 <div className="text-sm font-medium text-white">
-                  {user.full_name}
+                  {user.email.split("@")[0].charAt(0) +
+                    " " +
+                    user.email
+                      .split("@")[0]
+                      .charAt(user.email.split("@")[0].length)}
                 </div>
                 <div className="text-xs text-neutral-400 capitalize">
                   {user.role.replace("_", " ")}
