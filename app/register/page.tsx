@@ -53,6 +53,12 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Only submit if we're on the last step
+    if (currentStep !== totalSteps) {
+      return;
+    }
+
     setError(null);
     setIsLoading(true);
 
@@ -60,15 +66,18 @@ export default function RegisterPage() {
       const response = await register(formData);
 
       if (response.success) {
+        localStorage.setItem("token", response.data.token);
+        localStorage.setItem("user", JSON.stringify(response.data.user));
+
         const user = response.data.user;
 
         // Role-based routing
         if (user.role === "afrigoals_admin") {
-          router.push("/admin");
+          router.push("/dashboard/admin");
         } else if (user.role === "league") {
-          router.push("/league-manager");
+          router.push("/dashboard/league-manager");
         } else if (user.role === "club_manager") {
-          router.push("/club-manager");
+          router.push("/dashboard/club-manager");
         } else {
           throw new Error("Unknown user role");
         }
@@ -106,7 +115,7 @@ export default function RegisterPage() {
         return;
       }
       if (formData.password.length < 8) {
-        setError("password must be at least 8 characters");
+        setError("Password must be at least 8 characters");
         return;
       }
     }
@@ -145,6 +154,16 @@ export default function RegisterPage() {
       }
     }
     return true;
+  };
+
+  // Prevent form submission on Enter key except on last step
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter" && currentStep !== totalSteps) {
+      e.preventDefault();
+      if (canProceed()) {
+        handleNext();
+      }
+    }
   };
 
   return (
@@ -276,7 +295,11 @@ export default function RegisterPage() {
                   </div>
 
                   {/* form */}
-                  <form onSubmit={handleSubmit} className="space-y-6">
+                  <form
+                    onSubmit={handleSubmit}
+                    onKeyDown={handleKeyDown}
+                    className="space-y-6"
+                  >
                     {/* error message */}
                     {error && (
                       <div className="bg-destructive/10 border border-destructive/20 text-destructive text-sm rounded-lg p-3 animate-in fade-in slide-in-from-top-2">
@@ -298,7 +321,7 @@ export default function RegisterPage() {
 
                         <div className="space-y-2">
                           <Label htmlFor="email" className="text-foreground">
-                            email Address
+                            Email Address
                           </Label>
                           <div className="relative">
                             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -317,7 +340,7 @@ export default function RegisterPage() {
 
                         <div className="space-y-2">
                           <Label htmlFor="password" className="text-foreground">
-                            password
+                            Password
                           </Label>
                           <div className="relative">
                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -354,7 +377,7 @@ export default function RegisterPage() {
 
                         <div className="space-y-2">
                           <Label htmlFor="role" className="text-foreground">
-                            Select Your role
+                            Select Your Role
                           </Label>
                           <Select
                             value={formData.role}
@@ -478,7 +501,7 @@ export default function RegisterPage() {
                                 htmlFor="country"
                                 className="text-foreground"
                               >
-                                country
+                                Country
                               </Label>
                               <div className="relative">
                                 <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />

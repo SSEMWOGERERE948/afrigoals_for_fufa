@@ -376,14 +376,12 @@ export const getLeaguesByCountry = async (
   }
 };
 
-export const getLeagueClubs = async (
-  leagueId: number,
-): Promise<ApiResponse<Club[]>> => {
+export const getLeagueClubs = async (leagueId: number): Promise<Club[]> => {
   try {
-    const response = await AxiosInstance.get<ApiResponse<Club[]>>(
+    const response = await AxiosInstance.get<{ clubs: Club[] }>(
       `/api/v1/leagues/${leagueId}/clubs`,
     );
-    return response.data;
+    return response.data.clubs;
   } catch (error: any) {
     console.error("Get league clubs failed:", error);
     throw error;
@@ -497,11 +495,13 @@ export const removeClubFromLeague = async (
 // CLUB ENDPOINTS
 // ========================================
 
-export const listClubs = async (): Promise<ApiResponse<Club[]>> => {
+export const listClubs = async (): Promise<Club[]> => {
   try {
-    const response =
-      await AxiosInstance.get<ApiResponse<Club[]>>("/api/v1/clubs");
-    return response.data;
+    const response = await AxiosInstance.get<{ clubs: Club[] }>(
+      "/api/v1/clubs",
+    );
+    console.log("List clubs response:", response);
+    return response.data.clubs;
   } catch (error: any) {
     console.error("List clubs failed:", error);
     throw error;
@@ -1123,14 +1123,13 @@ export const getApiInfo = async (): Promise<
   }>
 > => {
   try {
-    const response =
-      await AxiosInstance.get<
-        ApiResponse<{
-          message: string;
-          version: string;
-          endpoints: Record<string, string>;
-        }>
-      >("/api/v1");
+    const response = await AxiosInstance.get<
+      ApiResponse<{
+        message: string;
+        version: string;
+        endpoints: Record<string, string>;
+      }>
+    >("/api/v1");
     return response.data;
   } catch (error: any) {
     console.error("Get API info failed:", error);

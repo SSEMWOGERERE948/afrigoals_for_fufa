@@ -70,7 +70,7 @@ export default function LeagueManagerDashboard() {
       ]);
 
       if (statsRes.success) setStats(statsRes.data);
-      if (clubsRes.success) setClubs(clubsRes.data);
+      if (clubsRes) setClubs(clubsRes as Club[]);
       if (matchesRes.success) setMatches(matchesRes.data);
     } catch (error: any) {
       console.error("Failed to load dashboard data:", error);
@@ -83,31 +83,31 @@ export default function LeagueManagerDashboard() {
   const statCards = [
     {
       title: "Clubs in League",
-      value: stats?.TotalClubs || 0,
+      value: stats?.club_count || 0,
       icon: Building2,
       color: "text-blue-500",
       bgColor: "bg-blue-500/10",
       description: "Active teams",
     },
     {
-      title: "Total Matches",
-      value: stats?.TotalMatches || 0,
+      title: "Total Players",
+      value: stats?.player_count || 0,
       icon: CalendarDays,
       color: "text-green-500",
       bgColor: "bg-green-500/10",
       description: "Fixtures played",
     },
     {
-      title: "Total Goals",
-      value: stats?.TotalGoals || 0,
+      title: "User Count",
+      value: stats?.user_count || 0,
       icon: Target,
       color: "text-purple-500",
       bgColor: "bg-purple-500/10",
       description: "Goals scored",
     },
     {
-      title: "Total Players",
-      value: stats?.TotalPlayers || 0,
+      title: "Country",
+      value: stats?.country || 0,
       icon: Users,
       color: "text-orange-500",
       bgColor: "bg-orange-500/10",
@@ -233,7 +233,7 @@ export default function LeagueManagerDashboard() {
                   <Trophy className="w-5 h-5 text-yellow-500" />
                   League Standings
                 </h2>
-                <Link href="/league-manager/clubs">
+                <Link href="/dashboard/league-manager/clubs">
                   <Button variant="ghost" size="sm">
                     View All
                   </Button>
@@ -250,7 +250,7 @@ export default function LeagueManagerDashboard() {
                   </div>
                   {clubs.slice(0, 8).map((club, i) => (
                     <div
-                      key={club.ID}
+                      key={club.id}
                       className="grid grid-cols-12 gap-2 items-center p-3 rounded-lg hover:bg-muted/40 transition-colors"
                     >
                       <div className="col-span-1">
@@ -270,7 +270,7 @@ export default function LeagueManagerDashboard() {
                       </div>
                       <div className="col-span-6 font-medium flex items-center gap-2">
                         {i < 3 && <Crown className="w-3 h-3 text-yellow-500" />}
-                        {club.Name}
+                        {club.name}
                       </div>
                       <div className="col-span-2 text-center text-muted-foreground">
                         {Math.floor(Math.random() * 20)}
@@ -302,7 +302,7 @@ export default function LeagueManagerDashboard() {
                   <Clock className="w-5 h-5 text-primary" />
                   Upcoming Fixtures
                 </h2>
-                <Link href="/league-manager/fixtures">
+                <Link href="/dashboard/league-manager/fixtures">
                   <Button variant="ghost" size="sm">
                     View All
                   </Button>
@@ -438,7 +438,7 @@ export default function LeagueManagerDashboard() {
                   <Building2 className="w-4 h-4 mr-3" />
                   Invite Club to League
                 </Button>
-                <Link href="/league-manager/fixtures">
+                <Link href="/dashboard/league-manager/fixtures">
                   <Button
                     variant="outline"
                     className="w-full justify-start h-auto py-3"
@@ -447,7 +447,7 @@ export default function LeagueManagerDashboard() {
                     Update Match Results
                   </Button>
                 </Link>
-                <Link href="/league-manager/stats">
+                <Link href="/dashboard/league-manager/stats">
                   <Button
                     variant="outline"
                     className="w-full justify-start h-auto py-3"

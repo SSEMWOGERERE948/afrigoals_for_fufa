@@ -110,8 +110,8 @@ export function CreateMatchDialog({
               </SelectTrigger>
               <SelectContent>
                 {clubs.map((club) => (
-                  <SelectItem key={club.ID} value={club.ID.toString()}>
-                    {club.Name}
+                  <SelectItem key={club.id} value={club.id.toString()}>
+                    {club.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -131,8 +131,8 @@ export function CreateMatchDialog({
               </SelectTrigger>
               <SelectContent>
                 {clubs.map((club) => (
-                  <SelectItem key={club.ID} value={club.ID.toString()}>
-                    {club.Name}
+                  <SelectItem key={club.id} value={club.id.toString()}>
+                    {club.name}
                   </SelectItem>
                 ))}
               </SelectContent>

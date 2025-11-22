@@ -3,9 +3,9 @@ import type { NextRequest } from "next/server";
 
 // Mapping roles → allowed route prefix
 const rolePaths: Record<string, string> = {
-  afrigoals_admin: "/admin",
-  league: "/league-manager",
-  club_manager: "/club-manager",
+  afrigoals_admin: "/dashboard/admin",
+  league: "/dashboard/league-manager",
+  club_manager: "/dashboard/club-manager",
 };
 
 export function middleware(req: NextRequest) {
@@ -15,6 +15,9 @@ export function middleware(req: NextRequest) {
   if (
     pathname.startsWith("/login") ||
     pathname.startsWith("/register") ||
+    pathname.startsWith("/about") ||
+    pathname.startsWith("/features") ||
+    pathname.startsWith("/news") ||
     pathname === "/" ||
     pathname.startsWith("/public")
   ) {
@@ -47,11 +50,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    "/admin/:path*",
-    "/league-manager/:path*",
-    "/club-manager/:path*",
-    "/dashboard/:path*",
-    "/protected/:path*",
-  ],
+  matcher: ["/dashboard/:path*"],
 };

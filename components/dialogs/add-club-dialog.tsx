@@ -45,16 +45,14 @@ export function AddClubDialog({
   const loadClubs = async () => {
     try {
       const response = await listClubs();
-      if (response.success) {
-        setAllClubs(response.data);
-      }
+      setAllClubs(response);
     } catch (error) {
       console.error("Failed to load clubs:", error);
     }
   };
 
   const filteredClubs = allClubs.filter((club) =>
-    club.Name.toLowerCase().includes(searchQuery.toLowerCase()),
+    club.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const handleSubmit = async () => {
@@ -63,14 +61,14 @@ export function AddClubDialog({
     setLoading(true);
     try {
       const response = await addClubToLeague({
-        ClubID: selectedClub.ID,
-        LeagueID: leagueId,
+        club_id: selectedClub.id,
+        league_id: leagueId,
       });
 
       if (response.success) {
         toast({
           title: "Success",
-          description: `${selectedClub.Name} added to league successfully`,
+          description: `${selectedClub.name} added to league successfully`,
         });
         onSuccess();
       }
@@ -117,17 +115,17 @@ export function AddClubDialog({
             {filteredClubs.length > 0 ? (
               filteredClubs.map((club) => (
                 <button
-                  key={club.ID}
+                  key={club.id}
                   onClick={() => setSelectedClub(club)}
                   className={`w-full text-left p-3 rounded-lg transition-colors ${
-                    selectedClub?.ID === club.ID
+                    selectedClub?.id === club.id
                       ? "bg-primary/10 border-2 border-primary"
                       : "bg-muted/40 hover:bg-muted/60 border-2 border-transparent"
                   }`}
                 >
-                  <div className="font-medium">{club.Name}</div>
+                  <div className="font-medium">{club.name}</div>
                   <div className="text-sm text-muted-foreground">
-                    ID: {club.ID}
+                    ID: {club.id}
                   </div>
                 </button>
               ))

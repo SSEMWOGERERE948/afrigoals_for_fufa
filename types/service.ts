@@ -86,19 +86,22 @@ export interface UpdateLeagueRequest {
 }
 
 export interface LeagueStatistics {
-  TotalClubs: number;
-  TotalPlayers: number;
-  TotalMatches: number;
-  TotalGoals: number;
+  league_id: number;
+  description: string;
+  league_name: string;
+  player_count: number;
+  club_count: number;
+  user_count: number;
+  country: number;
 }
 
 // Club Types
 export interface Club {
-  ID: number;
+  id: number;
   UUID: string;
-  Name: string;
-  Players?: Player[];
-  Leagues?: League[];
+  name: string;
+  players?: Player[];
+  leagues?: League[];
   CreatedAt: string;
   UpdatedAt: string;
   DeletedAt?: string | null;
@@ -396,8 +399,8 @@ export interface PaginatedResponse<T> {
 
 // Club-League Association
 export interface AddClubToLeagueRequest {
-  ClubID: number;
-  LeagueID: number;
+  club_id: number;
+  league_id: number;
 }
 
 export interface RemoveClubFromLeagueRequest {

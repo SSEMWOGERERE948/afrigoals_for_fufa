@@ -35,11 +35,11 @@ export default function LoginPage() {
       const user: User = response.user;
       // Role-based routing
       if (user.role === "afrigoals_admin") {
-        router.push("/admin");
+        router.push("/dashboard/admin");
       } else if (user.role === "league") {
-        router.push("/league-manager");
+        router.push("/dashboard/league-manager");
       } else if (user.role === "club_manager") {
-        router.push("/club-manager");
+        router.push("/dashboard/club-manager");
       } else {
         throw new Error("Unknown user role");
       }

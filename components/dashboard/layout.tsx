@@ -27,21 +27,18 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
       const response = await getCurrentUser();
       setUser(response);
       // Redirect to appropriate dashboard based on role
-      if (
-        response.role === "afrigoals_admin" &&
-        !pathname.startsWith("/admin")
-      ) {
-        router.push("/admin");
+      if (response.role === "afrigoals_admin" && !pathname.includes("/admin")) {
+        router.push("/dashboard/admin");
       } else if (
         response.role === "league" &&
-        !pathname.startsWith("/league-manager")
+        !pathname.includes("/league-manager")
       ) {
-        router.push("/league-manager");
+        router.push("/dashboard/league-manager");
       } else if (
         response.role === "club_manager" &&
-        !pathname.startsWith("/club-manager")
+        !pathname.includes("/club-manager")
       ) {
-        router.push("/club-manager");
+        router.push("/dashboard/club-manager");
       }
     } catch (error) {
       console.error("Failed to load user:", error);

@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { Navigation } from "@/components/landing/navigation";
-import { Footer } from "@/components/landing/footer";
-import { mockMatches, mockClubs, mockLeagues } from "@/lib/mock-api";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -19,9 +16,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
+import { mockClubs, mockLeagues, mockMatches } from "@/lib/mock-api";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 export default function MatchesPage() {
   const [selectedLeague, setSelectedLeague] = useState<string>("all");

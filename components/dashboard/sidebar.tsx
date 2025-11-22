@@ -26,29 +26,57 @@ const roleNavigation: Record<
   Array<{ name: string; href: string; icon: any }>
 > = {
   afrigoals_admin: [
-    { name: "Dashboard", href: "/admin", icon: Home },
-    { name: "Leagues", href: "/admin/leagues", icon: Trophy },
-    { name: "Clubs", href: "/admin/clubs", icon: Building2 },
-    { name: "Users", href: "/admin/users", icon: Users },
-    { name: "News Management", href: "/admin/news", icon: Newspaper },
-    { name: "Settings", href: "/admin/settings", icon: Settings },
+    { name: "Dashboard", href: "/dashboard/admin", icon: Home },
+    { name: "Leagues", href: "/dashboard/admin/leagues", icon: Trophy },
+    { name: "Clubs", href: "/dashboard/admin/clubs", icon: Building2 },
+    { name: "Users", href: "/dashboard/admin/users", icon: Users },
+    { name: "News Management", href: "/dashboard/admin/news", icon: Newspaper },
+    { name: "Settings", href: "/dashboard/admin/settings", icon: Settings },
   ],
   league: [
-    { name: "Dashboard", href: "/league-manager", icon: Home },
-    { name: "My League", href: "/league-manager/league", icon: Trophy },
-    { name: "Clubs", href: "/league-manager/clubs", icon: Building2 },
-    { name: "Fixtures", href: "/league-manager/fixtures", icon: CalendarDays },
-    { name: "Statistics", href: "/league-manager/stats", icon: BarChart3 },
-    { name: "Settings", href: "/league-manager/settings", icon: Settings },
+    { name: "Dashboard", href: "/dashboard/league-manager", icon: Home },
+    {
+      name: "My League",
+      href: "/dashboard/league-manager/league",
+      icon: Trophy,
+    },
+    { name: "Clubs", href: "/dashboard/league-manager/clubs", icon: Building2 },
+    {
+      name: "Fixtures",
+      href: "/dashboard/league-manager/fixtures",
+      icon: CalendarDays,
+    },
+    {
+      name: "Statistics",
+      href: "/dashboard/league-manager/stats",
+      icon: BarChart3,
+    },
+    {
+      name: "Settings",
+      href: "/dashboard/league-manager/settings",
+      icon: Settings,
+    },
   ],
   club_manager: [
-    { name: "Dashboard", href: "/club-manager", icon: Home },
-    { name: "My Club", href: "/club-manager/club", icon: Building2 },
-    { name: "Players", href: "/club-manager/players", icon: Users },
-    { name: "Matches", href: "/club-manager/matches", icon: CalendarDays },
-    { name: "Videos", href: "/club-manager/videos", icon: Video },
-    { name: "Statistics", href: "/club-manager/stats", icon: BarChart3 },
-    { name: "Settings", href: "/club-manager/settings", icon: Settings },
+    { name: "Dashboard", href: "/dashboard/club-manager", icon: Home },
+    { name: "My Club", href: "/dashboard/club-manager/club", icon: Building2 },
+    { name: "Players", href: "/dashboard/club-manager/players", icon: Users },
+    {
+      name: "Matches",
+      href: "/dashboard/club-manager/matches",
+      icon: CalendarDays,
+    },
+    { name: "Videos", href: "/dashboard/club-manager/videos", icon: Video },
+    {
+      name: "Statistics",
+      href: "/dashboard/club-manager/stats",
+      icon: BarChart3,
+    },
+    {
+      name: "Settings",
+      href: "/dashboard/club-manager/settings",
+      icon: Settings,
+    },
   ],
 };
 
