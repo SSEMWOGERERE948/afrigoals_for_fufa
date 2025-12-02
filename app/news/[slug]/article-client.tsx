@@ -59,7 +59,7 @@ export default function ArticleClient({ slug }: { slug: string }) {
               <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-6">
                 <div className="flex items-center">
                   <User size={16} className="mr-1" />
-                  {article.author_name}
+                  {article.author}
                 </div>
                 <div className="flex items-center">
                   <Calendar size={16} className="mr-1" />

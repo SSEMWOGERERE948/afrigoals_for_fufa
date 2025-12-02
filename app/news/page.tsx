@@ -96,7 +96,7 @@ export default function NewsPage() {
                           <div className="flex items-center space-x-4 text-sm text-gray-500">
                             <span className="flex items-center">
                               <User size={14} className="mr-1" />
-                              {article.author_name}
+                              {article.author}
                             </span>
                             <span className="flex items-center">
                               <Calendar size={14} className="mr-1" />
@@ -151,7 +151,7 @@ export default function NewsPage() {
                           <div className="flex items-center space-x-4 text-sm text-gray-500">
                             <span className="flex items-center">
                               <User size={14} className="mr-1" />
-                              {article.author_name}
+                              {article.author}
                             </span>
                             <span className="flex items-center">
                               <Calendar size={14} className="mr-1" />
@@ -248,12 +248,12 @@ export default function NewsPage() {
                       <div key={i} className="flex items-center space-x-3">
                         <div className="w-12 h-12 rounded-full bg-primary-500 flex items-center justify-center">
                           <span className="text-white font-bold">
-                            {article.author_name.charAt(0)}
+                            {article.author.charAt(0)}
                           </span>
                         </div>
                         <div>
                           <div className="text-gray-900 font-medium">
-                            {article.author_name}
+                            {article.author}
                           </div>
                           <div className="text-gray-600 text-sm">
                             Sports Journalist

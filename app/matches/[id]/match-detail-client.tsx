@@ -153,7 +153,10 @@ export default function MatchDetailClient({ matchId }: { matchId: string }) {
           <div className="lg:col-span-1">
             {matchEvents && (
               <MatchEvents
-                events={matchEvents.events}
+                events={matchEvents.events.map((event: any) => ({
+                  ...event,
+                  player: event.player_name,
+                }))}
                 isLive={match.status === "live"}
               />
             )}
