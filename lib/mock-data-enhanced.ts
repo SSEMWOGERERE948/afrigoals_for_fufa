@@ -1,836 +1,1200 @@
-export const mockPlayersEnhanced = [
-  // Lagos Lions
-  {
-    id: "1",
-    club_id: "1",
-    name: "Samuel Adeola",
-    jersey_number: 10,
-    position: "Forward",
-    photo_url: undefined,
-    date_of_birth: "1995-03-15",
-    nationality: "Nigeria",
-    stats: {
-      goals: 15,
-      assists: 8,
-      matches: 20,
-      minutes: 1800,
-      yellow_cards: 2,
-      red_cards: 0,
-      shots: 45,
-      passes: 320,
-      tackles: 15,
-    },
-  },
-  {
-    id: "2",
-    club_id: "1",
-    name: "Emmanuel Okonkwo",
-    jersey_number: 7,
-    position: "Midfielder",
-    photo_url: undefined,
-    date_of_birth: "1996-07-22",
-    nationality: "Nigeria",
-    stats: {
-      goals: 5,
-      assists: 12,
-      matches: 20,
-      minutes: 1750,
-      yellow_cards: 3,
-      red_cards: 0,
-      shots: 25,
-      passes: 580,
-      tackles: 45,
-    },
-  },
-  {
-    id: "3",
-    club_id: "1",
-    name: "Chidi Nwosu",
-    jersey_number: 1,
-    position: "Goalkeeper",
-    photo_url: undefined,
-    date_of_birth: "1993-05-10",
-    nationality: "Nigeria",
-    stats: {
-      goals: 0,
-      assists: 0,
-      matches: 20,
-      minutes: 1800,
-      yellow_cards: 1,
-      red_cards: 0,
-      shots: 0,
-      passes: 120,
-      tackles: 0,
-      saves: 65,
-      clean_sheets: 8,
-    },
-  },
-  {
-    id: "4",
-    club_id: "1",
-    name: "Tunde Bakare",
-    jersey_number: 4,
-    position: "Defender",
-    photo_url: undefined,
-    date_of_birth: "1994-08-20",
-    nationality: "Nigeria",
-    stats: {
-      goals: 2,
-      assists: 3,
-      matches: 19,
-      minutes: 1710,
-      yellow_cards: 5,
-      red_cards: 0,
-      shots: 8,
-      passes: 450,
-      tackles: 62,
-    },
-  },
-  {
-    id: "5",
-    club_id: "1",
-    name: "Ademola Balogun",
-    jersey_number: 5,
-    position: "Defender",
-    photo_url: undefined,
-    date_of_birth: "1996-01-12",
-    nationality: "Nigeria",
-    stats: {
-      goals: 1,
-      assists: 2,
-      matches: 18,
-      minutes: 1620,
-      yellow_cards: 4,
-      red_cards: 0,
-      shots: 5,
-      passes: 420,
-      tackles: 55,
-    },
-  },
-  {
-    id: "6",
-    club_id: "1",
-    name: "Oluwaseun Adeyemi",
-    jersey_number: 8,
-    position: "Midfielder",
-    photo_url: undefined,
-    date_of_birth: "1997-03-25",
-    nationality: "Nigeria",
-    stats: {
-      goals: 4,
-      assists: 7,
-      matches: 19,
-      minutes: 1650,
-      yellow_cards: 2,
-      red_cards: 0,
-      shots: 22,
-      passes: 510,
-      tackles: 38,
-    },
-  },
-  {
-    id: "7",
-    club_id: "1",
-    name: "Ibrahim Musa",
-    jersey_number: 11,
-    position: "Forward",
-    photo_url: undefined,
-    date_of_birth: "1998-06-14",
-    nationality: "Nigeria",
-    stats: {
-      goals: 9,
-      assists: 5,
-      matches: 18,
-      minutes: 1440,
-      yellow_cards: 1,
-      red_cards: 0,
-      shots: 35,
-      passes: 280,
-      tackles: 12,
-    },
-  },
+// Enhanced mock data for match details, formations, and player statistics
 
-  // Nairobi Warriors
-  {
-    id: "8",
-    club_id: "2",
-    name: "David Kimani",
-    jersey_number: 9,
-    position: "Forward",
-    photo_url: undefined,
-    date_of_birth: "1994-11-08",
-    nationality: "Kenya",
-    stats: {
-      goals: 12,
-      assists: 6,
-      matches: 19,
-      minutes: 1710,
-      yellow_cards: 2,
-      red_cards: 0,
-      shots: 40,
-      passes: 295,
-      tackles: 18,
-    },
-  },
-  {
-    id: "9",
-    club_id: "2",
-    name: "Joseph Wanjiru",
-    jersey_number: 5,
-    position: "Defender",
-    photo_url: undefined,
-    date_of_birth: "1997-02-19",
-    nationality: "Kenya",
-    stats: {
-      goals: 1,
-      assists: 1,
-      matches: 20,
-      minutes: 1800,
-      yellow_cards: 6,
-      red_cards: 1,
-      shots: 4,
-      passes: 485,
-      tackles: 70,
-    },
-  },
-  {
-    id: "10",
-    club_id: "2",
-    name: "Michael Otieno",
-    jersey_number: 1,
-    position: "Goalkeeper",
-    photo_url: undefined,
-    date_of_birth: "1992-09-15",
-    nationality: "Kenya",
-    stats: {
-      goals: 0,
-      assists: 0,
-      matches: 20,
-      minutes: 1800,
-      yellow_cards: 0,
-      red_cards: 0,
-      shots: 0,
-      passes: 105,
-      tackles: 0,
-      saves: 72,
-      clean_sheets: 6,
-    },
-  },
-  {
-    id: "11",
-    club_id: "2",
-    name: "Patrick Odhiambo",
-    jersey_number: 6,
-    position: "Midfielder",
-    photo_url: undefined,
-    date_of_birth: "1995-07-22",
-    nationality: "Kenya",
-    stats: {
-      goals: 3,
-      assists: 9,
-      matches: 19,
-      minutes: 1665,
-      yellow_cards: 3,
-      red_cards: 0,
-      shots: 18,
-      passes: 545,
-      tackles: 42,
-    },
-  },
-  {
-    id: "12",
-    club_id: "2",
-    name: "Brian Mutua",
-    jersey_number: 10,
-    position: "Midfielder",
-    photo_url: undefined,
-    date_of_birth: "1996-04-18",
-    nationality: "Kenya",
-    stats: {
-      goals: 7,
-      assists: 11,
-      matches: 20,
-      minutes: 1750,
-      yellow_cards: 2,
-      red_cards: 0,
-      shots: 28,
-      passes: 620,
-      tackles: 35,
-    },
-  },
-];
+export interface Formation {
+  match_id: string;
+  club_id: string;
+  formation: string;
+  lineup: {
+    player_id: string;
+    name: string;
+    jersey_number: number;
+    position: string;
+    x: number; // Position on field (0-100%)
+    y: number; // Position on field (0-100%)
+  }[];
+}
 
-export const mockFormations = [
-  // Match 1: Lagos Lions (4-3-3)
+export interface PlayerEnhanced {
+  id: string;
+  club_id: string;
+  name: string;
+  jersey_number: number;
+  position: string;
+  photo_url?: string;
+  date_of_birth: string;
+  nationality: string;
+  stats: {
+    appearances: number;
+    matches: number;
+    goals: number;
+    assists: number;
+    yellow_cards: number;
+    red_cards: number;
+    minutes_played: number;
+    minutes: number;
+    shots: number;
+    shots_on_target: number;
+    pass_accuracy: number;
+    passes: number;
+    tackles: number;
+    interceptions: number;
+    saves?: number;
+    clean_sheets?: number;
+  };
+}
+
+export interface MatchEvent {
+  match_id: string;
+  events: {
+    minute: number;
+    type: "goal" | "yellow_card" | "red_card" | "substitution" | "penalty";
+    team: "home" | "away";
+    player_name: string;
+    description: string;
+  }[];
+}
+
+// Formations for Match 1: Vipers SC vs UPDF FC
+export const mockFormations: Formation[] = [
   {
-    id: "f1",
     match_id: "1",
-    club_id: "1",
+    club_id: "1", // Vipers SC
     formation: "4-3-3",
     lineup: [
       {
-        player_id: "3",
-        name: "Chidi Nwosu",
+        player_id: "1",
+        name: "Mudekereza",
         jersey_number: 1,
         position: "GK",
         x: 50,
-        y: 5,
-      },
-      {
-        player_id: "4",
-        name: "Tunde Bakare",
-        jersey_number: 4,
-        position: "LB",
-        x: 20,
-        y: 20,
-      },
-      {
-        player_id: "5",
-        name: "Ademola Balogun",
-        jersey_number: 5,
-        position: "CB",
-        x: 40,
-        y: 20,
-      },
-      {
-        player_id: "21",
-        name: "Akin Lawal",
-        jersey_number: 3,
-        position: "CB",
-        x: 60,
-        y: 20,
-      },
-      {
-        player_id: "22",
-        name: "Femi Olatunji",
-        jersey_number: 2,
-        position: "RB",
-        x: 80,
-        y: 20,
+        y: 90,
       },
       {
         player_id: "2",
-        name: "Emmanuel Okonkwo",
-        jersey_number: 7,
-        position: "CM",
-        x: 35,
-        y: 45,
+        name: "Dasyilva",
+        jersey_number: 5,
+        position: "RB",
+        x: 75,
+        y: 75,
+      },
+      {
+        player_id: "3",
+        name: "Luyima",
+        jersey_number: 15,
+        position: "CB",
+        x: 60,
+        y: 75,
+      },
+      {
+        player_id: "4",
+        name: "Torach",
+        jersey_number: 30,
+        position: "CB",
+        x: 40,
+        y: 75,
+      },
+      {
+        player_id: "5",
+        name: "Mukondane",
+        jersey_number: 16,
+        position: "LB",
+        x: 25,
+        y: 75,
       },
       {
         player_id: "6",
-        name: "Oluwaseun Adeyemi",
+        name: "Youngman",
+        jersey_number: 22,
+        position: "CDM",
+        x: 50,
+        y: 55,
+      },
+      {
+        player_id: "7",
+        name: "Ssebaggala",
         jersey_number: 8,
         position: "CM",
-        x: 50,
+        x: 35,
         y: 50,
       },
       {
-        player_id: "23",
-        name: "Kunle Ajayi",
-        jersey_number: 6,
+        player_id: "8",
+        name: "Watambala",
+        jersey_number: 25,
         position: "CM",
         x: 65,
+        y: 50,
+      },
+      {
+        player_id: "9",
+        name: "Usama",
+        jersey_number: 27,
+        position: "RW",
+        x: 75,
+        y: 30,
+      },
+      {
+        player_id: "10",
+        name: "Okello",
+        jersey_number: 10,
+        position: "ST",
+        x: 50,
+        y: 20,
+      },
+      {
+        player_id: "11",
+        name: "Yunus",
+        jersey_number: 12,
+        position: "LW",
+        x: 25,
+        y: 30,
+      },
+    ],
+  },
+  {
+    match_id: "1",
+    club_id: "6", // UPDF FC
+    formation: "4-4-2",
+    lineup: [
+      {
+        player_id: "52",
+        name: "Goalkeeper",
+        jersey_number: 1,
+        position: "GK",
+        x: 50,
+        y: 10,
+      },
+      {
+        player_id: "53",
+        name: "Right Back",
+        jersey_number: 2,
+        position: "RB",
+        x: 75,
+        y: 25,
+      },
+      {
+        player_id: "54",
+        name: "Center Back",
+        jersey_number: 5,
+        position: "CB",
+        x: 60,
+        y: 25,
+      },
+      {
+        player_id: "55",
+        name: "Center Back",
+        jersey_number: 4,
+        position: "CB",
+        x: 40,
+        y: 25,
+      },
+      {
+        player_id: "56",
+        name: "Left Back",
+        jersey_number: 3,
+        position: "LB",
+        x: 25,
+        y: 25,
+      },
+      {
+        player_id: "57",
+        name: "Right Mid",
+        jersey_number: 7,
+        position: "RM",
+        x: 75,
+        y: 50,
+      },
+      {
+        player_id: "58",
+        name: "Center Mid",
+        jersey_number: 6,
+        position: "CM",
+        x: 60,
+        y: 50,
+      },
+      {
+        player_id: "59",
+        name: "Center Mid",
+        jersey_number: 8,
+        position: "CM",
+        x: 40,
+        y: 50,
+      },
+      {
+        player_id: "60",
+        name: "Left Mid",
+        jersey_number: 11,
+        position: "LM",
+        x: 25,
+        y: 50,
+      },
+      {
+        player_id: "61",
+        name: "Striker",
+        jersey_number: 9,
+        position: "ST",
+        x: 40,
+        y: 75,
+      },
+      {
+        player_id: "62",
+        name: "Striker",
+        jersey_number: 10,
+        position: "ST",
+        x: 60,
+        y: 75,
+      },
+    ],
+  },
+  // Match 2: NEC FC vs Vipers SC
+  {
+    match_id: "2",
+    club_id: "5", // NEC FC
+    formation: "4-2-3-1",
+    lineup: [
+      {
+        player_id: "41",
+        name: "Ssebwalunyo",
+        jersey_number: 19,
+        position: "GK",
+        x: 50,
+        y: 90,
+      },
+      {
+        player_id: "42",
+        name: "Kiyemba",
+        jersey_number: 6,
+        position: "RB",
+        x: 75,
+        y: 75,
+      },
+      {
+        player_id: "43",
+        name: "Kizza",
+        jersey_number: 12,
+        position: "CB",
+        x: 60,
+        y: 75,
+      },
+      {
+        player_id: "44",
+        name: "Buule",
+        jersey_number: 3,
+        position: "CB",
+        x: 40,
+        y: 75,
+      },
+      {
+        player_id: "47",
+        name: "Shabene",
+        jersey_number: 5,
+        position: "LB",
+        x: 25,
+        y: 75,
+      },
+      {
+        player_id: "45",
+        name: "Odongo",
+        jersey_number: 17,
+        position: "CDM",
+        x: 60,
+        y: 60,
+      },
+      {
+        player_id: "46",
+        name: "Ssentamu",
+        jersey_number: 31,
+        position: "CDM",
+        x: 40,
+        y: 60,
+      },
+      {
+        player_id: "49",
+        name: "Waibi",
+        jersey_number: 11,
+        position: "RAM",
+        x: 70,
+        y: 45,
+      },
+      {
+        player_id: "48",
+        name: "Dhata",
+        jersey_number: 20,
+        position: "CAM",
+        x: 50,
+        y: 40,
+      },
+      {
+        player_id: "50",
+        name: "Mugalu",
+        jersey_number: 10,
+        position: "LAM",
+        x: 30,
+        y: 45,
+      },
+      {
+        player_id: "51",
+        name: "Rwothomio",
+        jersey_number: 9,
+        position: "ST",
+        x: 50,
+        y: 20,
+      },
+    ],
+  },
+  {
+    match_id: "2",
+    club_id: "1", // Vipers SC
+    formation: "4-3-3",
+    lineup: [
+      {
+        player_id: "1",
+        name: "Mudekereza",
+        jersey_number: 1,
+        position: "GK",
+        x: 50,
+        y: 10,
+      },
+      {
+        player_id: "2",
+        name: "Dasyilva",
+        jersey_number: 5,
+        position: "RB",
+        x: 75,
+        y: 25,
+      },
+      {
+        player_id: "3",
+        name: "Luyima",
+        jersey_number: 15,
+        position: "CB",
+        x: 60,
+        y: 25,
+      },
+      {
+        player_id: "4",
+        name: "Torach",
+        jersey_number: 30,
+        position: "CB",
+        x: 40,
+        y: 25,
+      },
+      {
+        player_id: "5",
+        name: "Mukondane",
+        jersey_number: 16,
+        position: "LB",
+        x: 25,
+        y: 25,
+      },
+      {
+        player_id: "6",
+        name: "Youngman",
+        jersey_number: 22,
+        position: "CDM",
+        x: 50,
         y: 45,
       },
       {
         player_id: "7",
-        name: "Ibrahim Musa",
-        jersey_number: 11,
-        position: "LW",
-        x: 20,
-        y: 75,
+        name: "Ssebaggala",
+        jersey_number: 8,
+        position: "CM",
+        x: 35,
+        y: 50,
       },
       {
-        player_id: "1",
-        name: "Samuel Adeola",
+        player_id: "8",
+        name: "Watambala",
+        jersey_number: 25,
+        position: "CM",
+        x: 65,
+        y: 50,
+      },
+      {
+        player_id: "9",
+        name: "Usama",
+        jersey_number: 27,
+        position: "RW",
+        x: 75,
+        y: 70,
+      },
+      {
+        player_id: "10",
+        name: "Okello",
         jersey_number: 10,
         position: "ST",
         x: 50,
         y: 80,
       },
       {
-        player_id: "24",
-        name: "Victor Nnamdi",
-        jersey_number: 9,
-        position: "RW",
-        x: 80,
-        y: 75,
+        player_id: "11",
+        name: "Yunus",
+        jersey_number: 12,
+        position: "LW",
+        x: 25,
+        y: 70,
       },
     ],
   },
-  // Match 1: Nairobi Warriors (4-4-2)
+  // Match 4: KCCA FC vs SC Villa (completed)
   {
-    id: "f2",
-    match_id: "1",
-    club_id: "2",
-    formation: "4-4-2",
+    match_id: "4",
+    club_id: "2", // KCCA FC
+    formation: "4-3-3",
     lineup: [
       {
-        player_id: "10",
-        name: "Michael Otieno",
+        player_id: "63",
+        name: "Goalkeeper",
         jersey_number: 1,
         position: "GK",
         x: 50,
-        y: 5,
+        y: 90,
       },
       {
         player_id: "25",
-        name: "James Karanja",
-        jersey_number: 3,
-        position: "LB",
-        x: 20,
-        y: 20,
-      },
-      {
-        player_id: "9",
-        name: "Joseph Wanjiru",
-        jersey_number: 5,
-        position: "CB",
-        x: 40,
-        y: 20,
-      },
-      {
-        player_id: "26",
-        name: "Dennis Ouma",
-        jersey_number: 4,
-        position: "CB",
-        x: 60,
-        y: 20,
-      },
-      {
-        player_id: "27",
-        name: "Collins Mwangi",
+        name: "Abdu",
         jersey_number: 2,
         position: "RB",
-        x: 80,
-        y: 20,
+        x: 75,
+        y: 75,
       },
       {
         player_id: "28",
-        name: "Kevin Onyango",
-        jersey_number: 7,
-        position: "LM",
-        x: 20,
+        name: "Natayala",
+        jersey_number: 4,
+        position: "CB",
+        x: 60,
+        y: 75,
+      },
+      {
+        player_id: "26",
+        name: "Joel",
+        jersey_number: 23,
+        position: "CB",
+        x: 40,
+        y: 75,
+      },
+      {
+        player_id: "64",
+        name: "Left Back",
+        jersey_number: 3,
+        position: "LB",
+        x: 25,
+        y: 75,
+      },
+      {
+        player_id: "23",
+        name: "Lazaro",
+        jersey_number: 12,
+        position: "CM",
+        x: 50,
+        y: 55,
+      },
+      {
+        player_id: "24",
+        name: "Mugume",
+        jersey_number: 10,
+        position: "CM",
+        x: 35,
         y: 50,
       },
       {
-        player_id: "11",
-        name: "Patrick Odhiambo",
-        jersey_number: 6,
+        player_id: "27",
+        name: "Muronbane",
+        jersey_number: 17,
         position: "CM",
-        x: 40,
-        y: 45,
-      },
-      {
-        player_id: "12",
-        name: "Brian Mutua",
-        jersey_number: 10,
-        position: "CM",
-        x: 60,
-        y: 45,
+        x: 65,
+        y: 50,
       },
       {
         player_id: "29",
-        name: "Victor Wafula",
+        name: "Ssebadduka",
         jersey_number: 11,
-        position: "RM",
-        x: 80,
-        y: 50,
+        position: "RW",
+        x: 75,
+        y: 30,
       },
       {
-        player_id: "8",
-        name: "David Kimani",
+        player_id: "65",
+        name: "Striker",
         jersey_number: 9,
         position: "ST",
-        x: 40,
-        y: 75,
+        x: 50,
+        y: 20,
       },
       {
-        player_id: "30",
-        name: "Eric Omondi",
-        jersey_number: 14,
-        position: "ST",
+        player_id: "66",
+        name: "Left Wing",
+        jersey_number: 7,
+        position: "LW",
+        x: 25,
+        y: 30,
+      },
+    ],
+  },
+  {
+    match_id: "4",
+    club_id: "3", // SC Villa
+    formation: "4-2-3-1",
+    lineup: [
+      {
+        player_id: "67",
+        name: "Goalkeeper",
+        jersey_number: 1,
+        position: "GK",
+        x: 50,
+        y: 10,
+      },
+      {
+        player_id: "20",
+        name: "Mpande",
+        jersey_number: 5,
+        position: "RB",
+        x: 75,
+        y: 25,
+      },
+      {
+        player_id: "14",
+        name: "Baraga",
+        jersey_number: 27,
+        position: "CB",
         x: 60,
+        y: 25,
+      },
+      {
+        player_id: "17",
+        name: "Gemugera",
+        jersey_number: 19,
+        position: "CB",
+        x: 40,
+        y: 25,
+      },
+      {
+        player_id: "68",
+        name: "Left Back",
+        jersey_number: 3,
+        position: "LB",
+        x: 25,
+        y: 25,
+      },
+      {
+        player_id: "21",
+        name: "Ssemayange",
+        jersey_number: 6,
+        position: "CDM",
+        x: 60,
+        y: 40,
+      },
+      {
+        player_id: "22",
+        name: "Lwangabene",
+        jersey_number: 8,
+        position: "CDM",
+        x: 40,
+        y: 40,
+      },
+      {
+        player_id: "13",
+        name: "Mugisha",
+        jersey_number: 26,
+        position: "RAM",
+        x: 70,
+        y: 55,
+      },
+      {
+        player_id: "15",
+        name: "Musiru",
+        jersey_number: 26,
+        position: "CAM",
+        x: 50,
+        y: 60,
+      },
+      {
+        player_id: "16",
+        name: "Gemakulia",
+        jersey_number: 22,
+        position: "LAM",
+        x: 30,
+        y: 55,
+      },
+      {
+        player_id: "12",
+        name: "Luwagga",
+        jersey_number: 23,
+        position: "ST",
+        x: 50,
         y: 75,
       },
     ],
   },
 ];
 
-export const mockArticlesDetailed = [
+// Enhanced player statistics
+export const mockPlayersEnhanced: PlayerEnhanced[] = [
+  // Vipers SC Players
   {
     id: "1",
-    author_id: "1",
-    author_name: "John Kamau",
-    title: "Lagos Lions Secure Victory in Thrilling Match",
-    slug: "lagos-lions-victory",
-    content: `
-## Lagos Lions Triumph Over Nairobi Warriors in Spectacular Fashion
-
-The National Stadium in Lagos witnessed an electrifying encounter on Sunday as the Lagos Lions secured a hard-fought 2-1 victory over the visiting Nairobi Warriors. The match, which drew a capacity crowd of 45,000 spectators, lived up to its billing as one of the season's most anticipated fixtures.
-
-### First Half Drama
-
-The opening 45 minutes saw both teams trading blows in an end-to-end encounter. Lagos Lions' star striker Samuel Adeola opened the scoring in the 23rd minute with a clinical finish, converting a precise through ball from midfielder Emmanuel Okonkwo. The goal sent the home crowd into raptures and set the tone for an entertaining first half.
-
-However, Nairobi Warriors responded with determination, and their persistence paid off just before halftime. David Kimani capitalized on a defensive lapse to level the scores at 1-1, heading home from a pinpoint cross by Brian Mutua.
-
-### Second Half Intensity
-
-The second period began with Lagos Lions pressing high up the pitch, determined to regain their lead. Their efforts were rewarded in the 67th minute when Ibrahim Musa produced a moment of magic, cutting inside from the left wing and unleashing an unstoppable strike into the top corner.
-
-Nairobi Warriors threw everything forward in search of an equalizer, but Lagos Lions' defense, marshaled brilliantly by captain Tunde Bakare, stood firm. Goalkeeper Chidi Nwosu made two crucial saves in the dying minutes to preserve his team's lead.
-
-### Manager's Reaction
-
-Lagos Lions' head coach praised his team's resilience: "This was a complete team performance. We showed great character to come back and secure all three points. Every player gave their maximum, and I'm proud of how we controlled the game in the final third."
-
-### Looking Ahead
-
-The victory propels Lagos Lions to second place in the African Premier League standings, just three points behind league leaders Cairo Eagles. With crucial fixtures ahead, including a derby against Accra Thunder next week, the team's momentum couldn't come at a better time.
-
-The match statistics tell the story of Lagos Lions' dominance, with 58% possession, 15 shots on target, and a passing accuracy of 87%. Samuel Adeola was named Man of the Match for his tireless running and clinical finishing.
-    `,
-    excerpt:
-      "The Lagos Lions defeated Nairobi Warriors 2-1 in an exciting encounter at the National Stadium, with goals from Samuel Adeola and Ibrahim Musa securing all three points.",
-    featured_image:
-      "https://images.pexels.com/photos/274422/pexels-photo-274422.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    category: "match_report" as const,
-    published: true,
-    published_at: "2024-03-15T17:00:00Z",
-    created_at: "2024-03-15T16:00:00Z",
-    updated_at: "2024-03-15T17:00:00Z",
-    tags: [
-      "Match Report",
-      "Lagos Lions",
-      "Nairobi Warriors",
-      "African Premier League",
-    ],
-    read_time: "5 min read",
+    club_id: "1",
+    name: "Mudekereza",
+    jersey_number: 1,
+    position: "Goalkeeper",
+    date_of_birth: "1995-05-10",
+    nationality: "Uganda",
+    stats: {
+      appearances: 28,
+      matches: 28,
+      goals: 0,
+      assists: 0,
+      yellow_cards: 2,
+      red_cards: 0,
+      minutes_played: 2520,
+      minutes: 2520,
+      shots: 0,
+      shots_on_target: 0,
+      pass_accuracy: 72,
+      passes: 680,
+      tackles: 0,
+      interceptions: 8,
+      saves: 82,
+      clean_sheets: 14,
+    },
   },
   {
     id: "2",
-    author_id: "1",
-    author_name: "Sarah Osei",
-    title: "Player Transfer News: Samuel Adeola Extends Contract",
-    slug: "samuel-adeola-contract",
-    content: `
-## Star Forward Commits Future to Lagos Lions
-
-In what will come as music to the ears of Lagos Lions supporters, star striker Samuel Adeola has penned a new three-year contract extension, keeping him at the club until 2027. The announcement, made at a press conference on Thursday, ends months of speculation linking the Nigerian international with moves to European clubs.
-
-### A Journey of Success
-
-Since joining Lagos Lions in 2022, Adeola has been nothing short of sensational. With 45 goals in 60 appearances, he has established himself as one of the most feared strikers in African football. His performances have not only helped Lagos Lions compete for major honors but have also earned him a regular spot in the Nigerian national team.
-
-"This club has given me everything," Adeola said at the unveiling. "The fans, my teammates, the coaching staff – everyone has made me feel at home. When the opportunity came to extend my stay, there was no hesitation. We have something special building here, and I want to be part of it."
-
-### Club's Ambition
-
-Lagos Lions' president emphasized the significance of retaining their prized asset: "Samuel is not just a goalscorer; he's a leader, a role model, and an inspiration to young footballers across Africa. His decision to stay demonstrates his belief in our project and our ambition to become the dominant force in African football."
-
-The new contract reportedly makes Adeola one of the highest-paid players in the African Premier League, though exact figures were not disclosed. The deal also includes performance-based bonuses tied to individual and team achievements.
-
-### Statistical Excellence
-
-This season alone, Adeola has scored 15 goals and provided 8 assists in 20 league appearances. His goals-per-game ratio of 0.75 leads the African Premier League, and he's currently the frontrunner for the Golden Boot award. His ability to perform in crucial moments has earned him the nickname "The Decisive One" among fans.
-
-### Looking Forward
-
-With Adeola's future secured, Lagos Lions can now focus on building a team capable of challenging for the African Premier League title and making a strong showing in continental competitions. The club has already announced plans to strengthen the squad in the upcoming transfer window, with several high-profile targets identified.
-
-For Adeola, the goal is clear: "I want to win trophies with this club and continue improving as a player. We have the quality to achieve great things, and I'm excited about what the future holds."
-    `,
-    excerpt:
-      "Star forward Samuel Adeola has signed a new three-year deal with Lagos Lions, committing his future to the African Premier League club until 2027.",
-    featured_image:
-      "https://images.pexels.com/photos/3621104/pexels-photo-3621104.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    category: "news" as const,
-    published: true,
-    published_at: "2024-03-13T10:00:00Z",
-    created_at: "2024-03-13T09:00:00Z",
-    updated_at: "2024-03-13T10:00:00Z",
-    tags: [
-      "Transfer News",
-      "Samuel Adeola",
-      "Lagos Lions",
-      "Contract Extension",
-    ],
-    read_time: "4 min read",
+    club_id: "1",
+    name: "Dasyilva",
+    jersey_number: 5,
+    position: "Defender",
+    date_of_birth: "1996-03-15",
+    nationality: "Uganda",
+    stats: {
+      appearances: 26,
+      matches: 26,
+      goals: 2,
+      assists: 3,
+      yellow_cards: 5,
+      red_cards: 0,
+      minutes_played: 2340,
+      minutes: 2340,
+      shots: 8,
+      shots_on_target: 3,
+      pass_accuracy: 84,
+      passes: 1560,
+      tackles: 52,
+      interceptions: 38,
+    },
+  },
+  {
+    id: "10",
+    club_id: "1",
+    name: "Okello",
+    jersey_number: 10,
+    position: "Forward",
+    date_of_birth: "1997-07-25",
+    nationality: "Uganda",
+    stats: {
+      appearances: 27,
+      matches: 27,
+      goals: 12,
+      assists: 7,
+      yellow_cards: 3,
+      red_cards: 0,
+      minutes_played: 2430,
+      minutes: 2430,
+      shots: 68,
+      shots_on_target: 32,
+      pass_accuracy: 78,
+      passes: 945,
+      tackles: 18,
+      interceptions: 12,
+    },
+  },
+  {
+    id: "11",
+    club_id: "1",
+    name: "Yunus",
+    jersey_number: 12,
+    position: "Forward",
+    date_of_birth: "1998-12-08",
+    nationality: "Uganda",
+    stats: {
+      appearances: 25,
+      matches: 25,
+      goals: 9,
+      assists: 5,
+      yellow_cards: 2,
+      red_cards: 0,
+      minutes_played: 2100,
+      minutes: 2100,
+      shots: 52,
+      shots_on_target: 24,
+      pass_accuracy: 76,
+      passes: 780,
+      tackles: 15,
+      interceptions: 10,
+    },
+  },
+  {
+    id: "7",
+    club_id: "1",
+    name: "Ssebaggala",
+    jersey_number: 8,
+    position: "Midfielder",
+    date_of_birth: "1997-04-12",
+    nationality: "Uganda",
+    stats: {
+      appearances: 28,
+      matches: 28,
+      goals: 4,
+      assists: 8,
+      yellow_cards: 4,
+      red_cards: 0,
+      minutes_played: 2520,
+      minutes: 2520,
+      shots: 28,
+      shots_on_target: 12,
+      pass_accuracy: 86,
+      passes: 2160,
+      tackles: 42,
+      interceptions: 35,
+    },
+  },
+  // NEC FC Players
+  {
+    id: "51",
+    club_id: "5",
+    name: "Cromwell Rwothomio",
+    jersey_number: 9,
+    position: "Forward",
+    date_of_birth: "1998-05-18",
+    nationality: "Uganda",
+    stats: {
+      appearances: 26,
+      matches: 26,
+      goals: 10,
+      assists: 5,
+      yellow_cards: 2,
+      red_cards: 0,
+      minutes_played: 2280,
+      minutes: 2280,
+      shots: 58,
+      shots_on_target: 28,
+      pass_accuracy: 74,
+      passes: 820,
+      tackles: 16,
+      interceptions: 8,
+    },
+  },
+  {
+    id: "50",
+    club_id: "5",
+    name: "Allan Mugalu",
+    jersey_number: 10,
+    position: "Forward",
+    date_of_birth: "1996-10-22",
+    nationality: "Uganda",
+    stats: {
+      appearances: 27,
+      matches: 27,
+      goals: 10,
+      assists: 5,
+      yellow_cards: 3,
+      red_cards: 0,
+      minutes_played: 2430,
+      minutes: 2430,
+      shots: 62,
+      shots_on_target: 30,
+      pass_accuracy: 76,
+      passes: 890,
+      tackles: 14,
+      interceptions: 10,
+    },
+  },
+  {
+    id: "41",
+    club_id: "5",
+    name: "Hannington Ssebwalunyo",
+    jersey_number: 19,
+    position: "Goalkeeper",
+    date_of_birth: "1994-06-15",
+    nationality: "Uganda",
+    stats: {
+      appearances: 25,
+      matches: 25,
+      goals: 0,
+      assists: 0,
+      yellow_cards: 1,
+      red_cards: 0,
+      minutes_played: 2250,
+      minutes: 2250,
+      shots: 0,
+      shots_on_target: 0,
+      pass_accuracy: 68,
+      passes: 620,
+      tackles: 0,
+      interceptions: 6,
+      saves: 76,
+      clean_sheets: 11,
+    },
+  },
+  // KCCA FC Players
+  {
+    id: "24",
+    club_id: "2",
+    name: "Ashraf Mugume",
+    jersey_number: 10,
+    position: "Midfielder",
+    date_of_birth: "1996-04-20",
+    nationality: "Uganda",
+    stats: {
+      appearances: 26,
+      matches: 26,
+      goals: 8,
+      assists: 9,
+      yellow_cards: 3,
+      red_cards: 0,
+      minutes_played: 2340,
+      minutes: 2340,
+      shots: 45,
+      shots_on_target: 20,
+      pass_accuracy: 85,
+      passes: 1980,
+      tackles: 38,
+      interceptions: 28,
+    },
+  },
+  {
+    id: "27",
+    club_id: "2",
+    name: "Muronbane",
+    jersey_number: 17,
+    position: "Forward",
+    date_of_birth: "1999-06-25",
+    nationality: "Uganda",
+    stats: {
+      appearances: 24,
+      matches: 24,
+      goals: 7,
+      assists: 4,
+      yellow_cards: 2,
+      red_cards: 0,
+      minutes_played: 2040,
+      minutes: 2040,
+      shots: 38,
+      shots_on_target: 18,
+      pass_accuracy: 73,
+      passes: 680,
+      tackles: 12,
+      interceptions: 8,
+    },
+  },
+  // SC Villa Players
+  {
+    id: "12",
+    club_id: "3",
+    name: "David Luwagga",
+    jersey_number: 23,
+    position: "Forward",
+    date_of_birth: "1996-04-15",
+    nationality: "Uganda",
+    stats: {
+      appearances: 25,
+      matches: 25,
+      goals: 9,
+      assists: 4,
+      yellow_cards: 3,
+      red_cards: 0,
+      minutes_played: 2180,
+      minutes: 2180,
+      shots: 48,
+      shots_on_target: 22,
+      pass_accuracy: 72,
+      passes: 720,
+      tackles: 14,
+      interceptions: 9,
+    },
   },
 ];
 
-export const mockMatchEvents = [
+export interface ArticleDetailed {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  content: string;
+  author: string;
+  author_id: string;
+  featured_image?: string;
+  category: string;
+  published_at: string;
+  read_time: string;
+  tags: string[];
+}
+
+// Detailed Articles with player mentions
+export const mockArticlesDetailed: ArticleDetailed[] = [
+  {
+    id: "1",
+    slug: "kcca-fc-victory-sc-villa",
+    title: "KCCA FC Secure Crucial Victory Over SC Villa",
+    excerpt:
+      "KCCA FC defeated SC Villa 2-1 at MTN Omondi Stadium in a thrilling encounter.",
+    content:
+      "KCCA FC maintained their impressive form with a hard-fought 2-1 victory over rivals SC Villa at MTN Omondi Stadium. The Kasasiro Boys dominated possession throughout the match, with goals from Ashraf Mugume and Muronbane securing all three points. SC Villa pulled one back through David Luwagga but couldn't find an equalizer despite late pressure. Mugume was particularly impressive, controlling the midfield and scoring a stunning goal from outside the box. The win keeps KCCA FC in contention for the league title as the season enters its crucial phase. Muronbane's winning goal came from a well-worked corner routine, showcasing the team's tactical preparation.",
+    author: "James Mukasa",
+    author_id: "1",
+    featured_image:
+      "https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "match_report",
+    published_at: "2024-11-28T19:00:00Z",
+    read_time: "5 min read",
+    tags: [
+      "KCCA FC",
+      "SC Villa",
+      "Match Report",
+      "Ashraf Mugume",
+      "David Luwagga",
+    ],
+  },
+  {
+    id: "2",
+    slug: "vipers-squad-nec-fc",
+    title: "Vipers SC Announce Squad for NEC FC Showdown",
+    excerpt: "Vipers SC name strong squad ahead of crucial NEC FC fixture.",
+    content:
+      "Vipers SC head coach has named a strong 18-man squad for Thursday's crucial StarTimes Uganda Premier League clash against NEC FC at MTN Omondi Stadium. The Venoms will be looking to maintain their winning streak with key players Okello, Yunus, and Ssebaggala all included in the matchday squad. The starting XI features goalkeeper Mudekereza, with a solid defensive line and a creative midfield. Okello has been in exceptional form this season, scoring 12 goals and providing 7 assists, making him one of the league's top performers. Yunus has also contributed significantly with 9 goals. Coach expressed confidence in the team's preparation and expects a tough battle against a resurgent NEC side led by dangerous forward Cromwell Rwothomio.",
+    author: "Sarah Namukasa",
+    author_id: "2",
+    featured_image:
+      "https://images.pexels.com/photos/3621104/pexels-photo-3621104.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "news",
+    published_at: "2025-12-04T12:00:00Z",
+    read_time: "4 min read",
+    tags: ["Vipers SC", "Team News", "Okello", "Yunus", "Ssebaggala"],
+  },
+  {
+    id: "3",
+    slug: "cromwell-rwothomio-profile",
+    title: "Cromwell Rwothomio: NEC's Rising Star",
+    excerpt:
+      "Profile on NEC FC's young forward making waves in Ugandan football.",
+    content:
+      "At just 26 years old, Cromwell Rwothomio has become one of the most exciting prospects in the StarTimes Uganda Premier League. The NEC FC forward has scored 10 goals this season, showcasing exceptional pace, technical ability, and clinical finishing. His performances have caught the attention of scouts from bigger clubs, but Rwothomio remains focused on helping NEC achieve their objectives this season. Playing alongside Allan Mugalu, who has also scored 10 goals, Rwothomio forms one of the league's most lethal attacking partnerships. Coach praises his work ethic and dedication, calling him a role model for young players across Uganda. His ability to create chances and score crucial goals has been instrumental in NEC's strong campaign this season.",
+    author: "Peter Ssemwanga",
+    author_id: "3",
+    featured_image:
+      "https://images.pexels.com/photos/3621104/pexels-photo-3621104.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-29T09:00:00Z",
+    read_time: "6 min read",
+    tags: ["NEC FC", "Player Profile", "Cromwell Rwothomio", "Allan Mugalu"],
+  },
+  {
+    id: "4",
+    slug: "okello-vipers-star-performer",
+    title: "Okello: The Engine Behind Vipers' Success",
+    excerpt:
+      "How Vipers SC's number 10 has become the league's most influential player.",
+    content:
+      "With 12 goals and 7 assists this season, Okello has established himself as the heartbeat of Vipers SC's attacking play. The talented forward combines technical brilliance with tactical intelligence, making him nearly impossible to defend against. His partnership with Yunus and Ssebaggala in the Vipers attack has been devastating for opposition defenses. Okello's ability to drop deep, link play, and then burst into the box has added a new dimension to Vipers' game. At 27 years old, he's in the prime of his career and showing no signs of slowing down. His performance against UPDF FC, where he scored the opening goal, was another example of his importance to the team. With 68 shots this season and a pass accuracy of 78%, Okello's statistics speak for themselves.",
+    author: "James Mukasa",
+    author_id: "1",
+    featured_image:
+      "https://images.pexels.com/photos/274422/pexels-photo-274422.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "analysis",
+    published_at: "2025-11-30T14:00:00Z",
+    read_time: "7 min read",
+    tags: ["Vipers SC", "Okello", "Analysis", "Top Scorer"],
+  },
+  {
+    id: "5",
+    slug: "mugume-kcca-midfield-maestro",
+    title: "Ashraf Mugume: KCCA's Midfield Maestro",
+    excerpt:
+      "The KCCA midfielder who's pulling the strings in Uganda's top league.",
+    content:
+      "Ashraf Mugume has been the creative force behind KCCA FC's impressive season, combining 8 goals with 9 assists to become one of the league's most complete midfielders. His vision, passing range, and ability to arrive late in the box make him a constant threat. Against SC Villa, Mugume showcased all these qualities, scoring a spectacular long-range goal and controlling the tempo of the match. With a pass accuracy of 85%, he's also one of the most reliable distributors in the league. At 28 years old, Mugume has developed into a true leader for KCCA, and his performances alongside Muronbane and Lazaro have given the team a solid midfield foundation. His 38 tackles and 28 interceptions also highlight his defensive contribution.",
+    author: "Sarah Namukasa",
+    author_id: "2",
+    featured_image:
+      "https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-27T10:00:00Z",
+    read_time: "5 min read",
+    tags: ["KCCA FC", "Ashraf Mugume", "Midfield", "Player Profile"],
+  },
+  {
+    id: "6",
+    slug: "yunus-vipers-versatile-forward",
+    title: "Yunus: The Versatile Forward Lighting Up the UPL",
+    excerpt:
+      "How Vipers' number 12 has become an indispensable part of their attack.",
+    content:
+      "Yunus has been a revelation for Vipers SC this season, scoring 9 goals and providing 5 assists while operating across the forward line. His versatility allows him to play on either wing or through the center, giving coach tactical flexibility. The 26-year-old's movement off the ball and ability to find space in crowded areas has made him a nightmare for defenders. Playing alongside Okello and supported by Ssebaggala's creative passing, Yunus has flourished in Vipers' fluid attacking system. His 52 shots this season demonstrate his willingness to get into scoring positions, and with 24 shots on target, his accuracy is impressive. Beyond the numbers, Yunus' work rate and pressing from the front have been crucial to Vipers' high-energy style.",
+    author: "Peter Ssemwanga",
+    author_id: "3",
+    featured_image:
+      "https://images.pexels.com/photos/3621104/pexels-photo-3621104.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-26T11:00:00Z",
+    read_time: "5 min read",
+    tags: ["Vipers SC", "Yunus", "Forward", "Player Profile"],
+  },
+  {
+    id: "7",
+    slug: "luwagga-sc-villa-talisman",
+    title: "David Luwagga: SC Villa's Goal Machine",
+    excerpt:
+      "The forward keeping SC Villa's title hopes alive with crucial goals.",
+    content:
+      "David Luwagga has been SC Villa's most reliable source of goals this season, finding the net 9 times and adding 4 assists. The 28-year-old striker's physical presence and clinical finishing make him a constant threat in the box. Despite SC Villa's 2-1 loss to KCCA FC, Luwagga's goal showcased his predatory instincts, pouncing on a defensive error to score. Playing in a 4-2-3-1 formation with Ibrahim Mugisha, Hassan Musiru, and Aslam Gemakulia providing support, Luwagga has the quality service to maximize his scoring potential. His 48 shots and 22 shots on target demonstrate his positioning and decision-making in the final third. With the season entering its crucial phase, SC Villa will be relying heavily on Luwagga to fire them towards silverware.",
+    author: "James Mukasa",
+    author_id: "1",
+    featured_image:
+      "https://images.pexels.com/photos/274422/pexels-photo-274422.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-25T13:00:00Z",
+    read_time: "5 min read",
+    tags: ["SC Villa", "David Luwagga", "Striker", "Player Profile"],
+  },
+  {
+    id: "8",
+    slug: "ssebaggala-vipers-creative-force",
+    title: "Ssebaggala: The Unsung Hero of Vipers' Midfield",
+    excerpt:
+      "How Vipers' number 8 has become the team's most important playmaker.",
+    content:
+      "While Okello and Yunus grab the headlines with their goals, Ssebaggala quietly orchestrates Vipers SC's attacks from midfield. With 4 goals and 8 assists this season, the 27-year-old midfielder has been instrumental in Vipers' success. His pass accuracy of 86% is among the best in the league, and his ability to control tempo and find key passes has elevated Vipers' entire team. Ssebaggala's 42 tackles and 35 interceptions also highlight his defensive work, making him a complete midfielder. Playing alongside Watambala and Youngman, Ssebaggala provides the perfect balance of creativity and industry. His vision and technical ability allow Vipers to transition quickly from defense to attack, and his set-piece delivery has created numerous scoring opportunities.",
+    author: "Sarah Namukasa",
+    author_id: "2",
+    featured_image:
+      "https://images.pexels.com/photos/1618200/pexels-photo-1618200.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "analysis",
+    published_at: "2025-11-24T15:00:00Z",
+    read_time: "6 min read",
+    tags: ["Vipers SC", "Ssebaggala", "Midfield", "Playmaker"],
+  },
+  {
+    id: "9",
+    slug: "mugalu-nec-clinical-finisher",
+    title: "Allan Mugalu: NEC's Clinical Finisher",
+    excerpt:
+      "The forward who's been quietly matching the league's top scorers.",
+    content:
+      "Allan Mugalu has been a revelation for NEC FC this season, matching Cromwell Rwothomio's goal tally with 10 strikes of his own. The 28-year-old's intelligent movement and composure in front of goal have made him one of the league's most reliable finishers. With 62 shots and 30 on target, Mugalu's conversion rate is impressive. Playing in a 4-2-3-1 formation that sees him as the focal point of attack, Mugalu benefits from the creative support of Charles Moses Waibi and Joseph Dhata. His partnership with Rwothomio has given NEC one of the most feared attacks in the league. At 2430 minutes played across 27 appearances, Mugalu has been remarkably consistent, and his 5 assists show he's not just a goalscorer but also a team player who can create for others.",
+    author: "Peter Ssemwanga",
+    author_id: "3",
+    featured_image:
+      "https://images.pexels.com/photos/3621104/pexels-photo-3621104.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-23T12:00:00Z",
+    read_time: "5 min read",
+    tags: ["NEC FC", "Allan Mugalu", "Striker", "Top Scorer"],
+  },
+  {
+    id: "10",
+    slug: "mudekereza-vipers-reliable-guardian",
+    title: "Mudekereza: The Guardian of Vipers' Goal",
+    excerpt:
+      "How Vipers' number 1 has become the league's most dependable keeper.",
+    content:
+      "While Vipers SC's attacking prowess gets most of the attention, goalkeeper Mudekereza has been equally crucial to their success. The 29-year-old has started all 28 matches this season, playing every single minute (2520 total) and demonstrating remarkable consistency. His positioning, shot-stopping ability, and command of the penalty area have given Vipers a solid foundation. With a pass accuracy of 72%, Mudekereza is also comfortable with the ball at his feet, helping Vipers play out from the back. His 8 interceptions show his ability to read the game and sweep behind the defensive line. Protected by Dasyilva, Luyima, Torach, and Mukondane, Mudekereza forms the last line of a well-organized defensive unit. His experience and leadership have been invaluable in pressure situations.",
+    author: "James Mukasa",
+    author_id: "1",
+    featured_image:
+      "https://images.pexels.com/photos/274422/pexels-photo-274422.jpeg?auto=compress&cs=tinysrgb&w=800",
+    category: "player_profile",
+    published_at: "2025-11-22T14:00:00Z",
+    read_time: "5 min read",
+    tags: ["Vipers SC", "Mudekereza", "Goalkeeper", "Defense"],
+  },
+];
+
+// Match Events
+export const mockMatchEvents: MatchEvent[] = [
   {
     match_id: "1",
     events: [
       {
         minute: 1,
-        type: "kickoff",
-        team: "Lagos Lions",
-        description: "Match kicks off at the National Stadium",
-        player: null,
-      },
-      {
-        minute: 8,
         type: "goal",
-        team: "Lagos Lions",
-        description:
-          "GOAL! Samuel Adeola opens the scoring with a brilliant strike from outside the box!",
-        player: "Samuel Adeola",
-        jersey_number: 10,
-      },
-      {
-        minute: 12,
-        type: "yellow_card",
-        team: "Nairobi Warriors",
-        description: "Yellow card for Joseph Wanjiru for a late tackle",
-        player: "Joseph Wanjiru",
-        jersey_number: 5,
+        team: "home",
+        player_name: "Okello",
+        description: "Okello scores the opening goal with a brilliant finish!",
       },
       {
         minute: 23,
-        type: "chance",
-        team: "Nairobi Warriors",
-        description:
-          "Great save! Chidi Nwosu denies David Kimani from close range",
-        player: "David Kimani",
-        jersey_number: 9,
-      },
-      {
-        minute: 31,
-        type: "goal",
-        team: "Lagos Lions",
-        description:
-          "GOAL! Ibrahim Musa doubles the lead with a header from a corner kick!",
-        player: "Ibrahim Musa",
-        jersey_number: 11,
-      },
-      {
-        minute: 38,
-        type: "substitution",
-        team: "Nairobi Warriors",
-        description: "Substitution: Peter Njoroge replaces James Karanja",
-        player: "Peter Njoroge",
-        jersey_number: 14,
+        type: "yellow_card",
+        team: "away",
+        player_name: "Defender",
+        description: "Yellow card for a tactical foul",
       },
       {
         minute: 45,
-        type: "halftime",
-        team: null,
-        description: "Half-time: Lagos Lions 2-0 Nairobi Warriors",
-        player: null,
-      },
-      {
-        minute: 46,
-        type: "kickoff",
-        team: "Nairobi Warriors",
-        description: "Second half begins",
-        player: null,
-      },
-      {
-        minute: 52,
-        type: "goal",
-        team: "Nairobi Warriors",
-        description:
-          "GOAL! David Kimani pulls one back for the Warriors with a powerful header!",
-        player: "David Kimani",
-        jersey_number: 9,
-      },
-      {
-        minute: 61,
-        type: "chance",
-        team: "Lagos Lions",
-        description: "Close! Samuel Adeola hits the post after a mazy run",
-        player: "Samuel Adeola",
-        jersey_number: 10,
+        type: "substitution",
+        team: "away",
+        player_name: "Striker → Forward",
+        description: "Tactical substitution at halftime",
       },
       {
         minute: 67,
         type: "yellow_card",
-        team: "Lagos Lions",
-        description: "Yellow card for Tunde Bakare for time-wasting",
-        player: "Tunde Bakare",
-        jersey_number: 4,
-      },
-      {
-        minute: 74,
-        type: "substitution",
-        team: "Lagos Lions",
-        description: "Substitution: Victor Nnamdi comes on for Ibrahim Musa",
-        player: "Victor Nnamdi",
-        jersey_number: 9,
-      },
-      {
-        minute: 82,
-        type: "chance",
-        team: "Nairobi Warriors",
-        description:
-          "Crucial block! Ademola Balogun denies Brian Mutua from scoring",
-        player: "Brian Mutua",
-        jersey_number: 10,
-      },
-      {
-        minute: 90,
-        type: "info",
-        team: null,
-        description: "4 minutes of added time",
-        player: null,
-      },
-      {
-        minute: 94,
-        type: "fulltime",
-        team: null,
-        description: "Full-time: Lagos Lions 2-1 Nairobi Warriors",
-        player: null,
+        team: "home",
+        player_name: "Watambala",
+        description: "Booked for dissent",
       },
     ],
   },
   {
     match_id: "2",
+    events: [],
+  },
+  {
+    match_id: "4",
     events: [
-      {
-        minute: 1,
-        type: "kickoff",
-        team: "Cairo Giants",
-        description: "Match underway at Cairo Stadium",
-        player: null,
-      },
       {
         minute: 15,
         type: "goal",
-        team: "Cape Town Spurs",
-        description: "GOAL! Early strike from Cape Town Spurs!",
-        player: "Thabo Mokoena",
-        jersey_number: 7,
+        team: "home",
+        player_name: "Ashraf Mugume",
+        description:
+          "Mugume opens the scoring with a powerful shot from outside the box!",
       },
       {
         minute: 28,
         type: "yellow_card",
-        team: "Cairo Giants",
-        description: "Yellow card for rough play",
-        player: "Ahmed Hassan",
-        jersey_number: 6,
-      },
-      {
-        minute: 35,
-        type: "goal",
-        team: "Cairo Giants",
-        description:
-          "GOAL! Cairo Giants equalize with a well-worked team goal!",
-        player: "Mohamed Salah",
-        jersey_number: 10,
-      },
-      {
-        minute: 45,
-        type: "halftime",
-        team: null,
-        description: "Half-time: Cairo Giants 1-1 Cape Town Spurs",
-        player: null,
-      },
-      {
-        minute: 46,
-        type: "kickoff",
-        team: "Cape Town Spurs",
-        description: "Second half begins",
-        player: null,
-      },
-      {
-        minute: 72,
-        type: "substitution",
-        team: "Cairo Giants",
-        description: "Fresh legs for Cairo Giants",
-        player: "Omar Farouk",
-        jersey_number: 18,
-      },
-      {
-        minute: 85,
-        type: "goal",
-        team: "Cairo Giants",
-        description: "GOAL! Late winner for Cairo Giants!",
-        player: "Mohamed Salah",
-        jersey_number: 10,
-      },
-      {
-        minute: 90,
-        type: "fulltime",
-        team: null,
-        description: "Full-time: Cairo Giants 2-1 Cape Town Spurs",
-        player: null,
-      },
-    ],
-  },
-  {
-    match_id: "3",
-    events: [
-      {
-        minute: 1,
-        type: "kickoff",
-        team: "Accra Hearts",
-        description: "Live match in progress...",
-        player: null,
-      },
-      {
-        minute: 12,
-        type: "goal",
-        team: "Accra Hearts",
-        description: "GOAL! Accra Hearts take an early lead!",
-        player: "Kwame Mensah",
-        jersey_number: 11,
-      },
-      {
-        minute: 25,
-        type: "yellow_card",
-        team: "Johannesburg Stars",
-        description: "Yellow card shown",
-        player: "John Smith",
-        jersey_number: 5,
-      },
-      {
-        minute: 38,
-        type: "chance",
-        team: "Johannesburg Stars",
-        description: "Great opportunity! Shot goes just wide",
-        player: "David Jones",
-        jersey_number: 9,
+        team: "away",
+        player_name: "Baraga",
+        description: "Yellow card for a late challenge",
       },
       {
         minute: 42,
         type: "goal",
-        team: "Johannesburg Stars",
-        description: "GOAL! Johannesburg Stars equalize before the break!",
-        player: "David Jones",
-        jersey_number: 9,
+        team: "away",
+        player_name: "David Luwagga",
+        description: "Luwagga equalizes with a close-range finish!",
       },
       {
-        minute: 45,
-        type: "halftime",
-        team: null,
-        description: "Half-time: Accra Hearts 1-1 Johannesburg Stars",
-        player: null,
+        minute: 55,
+        type: "substitution",
+        team: "home",
+        player_name: "Lazaro → Midfielder",
+        description: "Fresh legs in midfield",
       },
       {
-        minute: 46,
-        type: "kickoff",
-        team: "Johannesburg Stars",
-        description: "Second half underway",
-        player: null,
+        minute: 72,
+        type: "goal",
+        team: "home",
+        player_name: "Muronbane",
+        description: "Muronbane scores the winner with a header!",
       },
       {
-        minute: 58,
-        type: "chance",
-        team: "Accra Hearts",
-        description: "Close call! Goalkeeper makes a stunning save",
-        player: "Kwame Mensah",
-        jersey_number: 11,
-      },
-      {
-        minute: 67,
-        type: "info",
-        team: null,
-        description:
-          "Both teams pushing for a winner in this thrilling encounter",
-        player: null,
+        minute: 85,
+        type: "yellow_card",
+        team: "away",
+        player_name: "Mpande",
+        description: "Cynical foul to stop a counter-attack",
       },
     ],
   },
