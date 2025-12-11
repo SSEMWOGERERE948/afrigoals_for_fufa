@@ -18,7 +18,7 @@ export interface User {
 export interface CreateUserRequest {
   Email: string;
   Password: string;
-  Role: UserRole;
+  role: UserRole;
   ClubID?: number | null;
   LeagueID: number;
 }
@@ -26,7 +26,7 @@ export interface CreateUserRequest {
 export interface UpdateUserRequest {
   Email?: string;
   Password?: string;
-  Role?: UserRole;
+  role?: UserRole;
   ClubID?: number | null;
   LeagueID?: number;
 }

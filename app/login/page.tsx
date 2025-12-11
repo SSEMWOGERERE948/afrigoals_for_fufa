@@ -33,7 +33,7 @@ export default function LoginPage() {
     try {
       const response = await login(formData);
       const user: User = response.user;
-      // Role-based routing
+      // role-based routing
       if (user.role === "afrigoals_admin") {
         router.push("/dashboard/admin");
       } else if (user.role === "league") {

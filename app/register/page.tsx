@@ -71,7 +71,7 @@ export default function RegisterPage() {
 
         const user = response.data.user;
 
-        // Role-based routing
+        // role-based routing
         if (user.role === "afrigoals_admin") {
           router.push("/dashboard/admin");
         } else if (user.role === "league") {
@@ -377,7 +377,7 @@ export default function RegisterPage() {
 
                         <div className="space-y-2">
                           <Label htmlFor="role" className="text-foreground">
-                            Select Your Role
+                            Select Your role
                           </Label>
                           <Select
                             value={formData.role}
