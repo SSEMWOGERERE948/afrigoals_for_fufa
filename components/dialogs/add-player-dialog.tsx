@@ -1,7 +1,8 @@
 // components/dialogs/add-player-dialog.tsx
 "use client";
 
-import { useState } from "react";
+import type React from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +20,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createPlayer } from "@/core/service";
-import { CreatePlayerRequest } from "@/types/service";
+import { AxiosInstance } from "@/core/baseURL";
+import type { CreatePlayerRequest, ApiResponse, Player } from "@/types/service";
 import { Loader2, User } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -30,6 +31,42 @@ interface AddPlayerDialogProps {
   onSuccess: () => void;
 }
 
+const initialForm: Omit<CreatePlayerRequest, "ClubID"> = {
+  Name: "",
+  JerseyNumber: 0,
+  Position: "",
+  DateOfBirth: "",
+  Nationality: "",
+  PhotoURL: "",
+};
+
+function getClubIdFromLocalStorage(): number | null {
+  try {
+    const userStr = localStorage.getItem("user");
+    if (!userStr) {
+      console.error("No user found in localStorage");
+      return null;
+    }
+
+    const user = JSON.parse(userStr);
+    console.log("User from localStorage:", user);
+
+    const raw = user?.ClubID ?? user?.club_id ?? user?.clubId;
+    const clubId = Number(raw);
+
+    if (!Number.isFinite(clubId) || clubId <= 0) {
+      console.error("Invalid club ID:", raw);
+      return null;
+    }
+
+    console.log("Club ID extracted:", clubId);
+    return clubId;
+  } catch (error) {
+    console.error("Error parsing user from localStorage:", error);
+    return null;
+  }
+}
+
 export default function AddPlayerDialog({
   open,
   onClose,
@@ -37,84 +74,7 @@ export default function AddPlayerDialog({
 }: AddPlayerDialogProps) {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<CreatePlayerRequest>({
-    ClubID: 0,
-    Name: "",
-    JerseyNumber: 0,
-    Position: "",
-    DateOfBirth: "",
-    Nationality: "",
-    PhotoURL: "",
-  });
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-
-    try {
-      const userStr = localStorage.getItem("user");
-      if (!userStr) {
-        toast({
-          title: "Error",
-          description: "User session not found",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const user = JSON.parse(userStr);
-      const clubId = user.ClubID;
-
-      if (!clubId) {
-        toast({
-          title: "Error",
-          description: "No club found for your account",
-          variant: "destructive",
-        });
-        return;
-      }
-
-      const response = await createPlayer({
-        ...formData,
-        ClubID: clubId,
-        JerseyNumber: Number(formData.JerseyNumber),
-      });
-
-      if (response.success) {
-        toast({
-          title: "Success",
-          description: "Player added successfully",
-        });
-        onSuccess();
-        // Reset form
-        setFormData({
-          ClubID: 0,
-          Name: "",
-          JerseyNumber: 0,
-          Position: "",
-          DateOfBirth: "",
-          Nationality: "",
-          PhotoURL: "",
-        });
-      }
-    } catch (error: any) {
-      console.error("Failed to add player:", error);
-      toast({
-        title: "Error",
-        description: error.response?.data?.error || "Failed to add player",
-        variant: "destructive",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
+  const [formData, setFormData] = useState(initialForm);
 
   const positions = [
     "Goalkeeper",
@@ -130,8 +90,141 @@ export default function AddPlayerDialog({
     "Striker",
   ];
 
+  // Debug: Log when dialog state changes
+  useEffect(() => {
+    console.log("AddPlayerDialog open state:", open);
+  }, [open]);
+
+  // Reset form when dialog closes
+  useEffect(() => {
+    if (!open) {
+      setFormData(initialForm);
+    }
+  }, [open]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("=== FORM SUBMISSION STARTED ===");
+
+    if (loading) {
+      console.log("Already loading, skipping submission");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // Get club ID
+      const clubId = getClubIdFromLocalStorage();
+
+      if (!clubId) {
+        console.error("No club ID found");
+        toast({
+          title: "Error",
+          description: "No club found for your account. Please log in again.",
+          variant: "destructive",
+        });
+        setLoading(false);
+        return;
+      }
+
+      // Build payload
+      const payload = {
+        ClubID: clubId,
+        Name: formData.Name,
+        JerseyNumber: Number(formData.JerseyNumber),
+        Position: formData.Position,
+        DateOfBirth: formData.DateOfBirth,
+        Nationality: formData.Nationality,
+        PhotoURL: formData.PhotoURL || "",
+      };
+
+      console.log("Payload to send:", payload);
+
+      // Make API call using the club-specific endpoint
+      // This endpoint is accessible to LeagueAdminOrAbove
+      const response = await AxiosInstance.post<ApiResponse<Player>>(
+        "/api/v1/clubs/create-player",
+        payload,
+      );
+
+      console.log("API Response:", response);
+      console.log("Response data:", response.data);
+
+      // Check for success
+      if (response.data?.success) {
+        console.log("Player created successfully:", response.data.data);
+
+        toast({
+          title: "Success",
+          description: `Player ${formData.Name} added successfully!`,
+        });
+
+        // Reset form
+        setFormData(initialForm);
+
+        // Notify parent to refresh data
+        onSuccess();
+
+        // Close dialog
+        onClose();
+      } else {
+        console.error("API returned success=false:", response.data);
+        toast({
+          title: "Error",
+          description: response.data?.message || "Failed to add player",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error("=== ERROR CAUGHT ===");
+      console.error("Error:", error);
+      console.error("Error response:", error?.response);
+      console.error("Error response data:", error?.response?.data);
+      console.error("Error message:", error?.message);
+
+      // Extract error message
+      const errorMessage =
+        error?.response?.data?.error ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to add player. Please try again.";
+
+      toast({
+        title: "Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+      console.log("=== FORM SUBMISSION ENDED ===");
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target;
+
+    setFormData((prev) => ({
+      ...prev,
+      [name]:
+        name === "JerseyNumber" ? (value === "" ? 0 : Number(value)) : value,
+    }));
+  };
+
+  const handleDialogChange = (isOpen: boolean) => {
+    console.log("Dialog onOpenChange called with:", isOpen);
+    if (!isOpen && !loading) {
+      onClose();
+    }
+  };
+
+  // Debug: Log current form data
+  useEffect(() => {
+    console.log("Current form data:", formData);
+  }, [formData]);
+
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={handleDialogChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
@@ -154,6 +247,7 @@ export default function AddPlayerDialog({
               value={formData.Name}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
 
@@ -167,9 +261,12 @@ export default function AddPlayerDialog({
                 min="1"
                 max="99"
                 placeholder="e.g., 10"
-                value={formData.JerseyNumber || ""}
+                value={
+                  formData.JerseyNumber ? String(formData.JerseyNumber) : ""
+                }
                 onChange={handleChange}
                 required
+                disabled={loading}
               />
             </div>
 
@@ -178,8 +275,10 @@ export default function AddPlayerDialog({
               <Select
                 value={formData.Position}
                 onValueChange={(value) =>
-                  setFormData({ ...formData, Position: value })
+                  setFormData((prev) => ({ ...prev, Position: value }))
                 }
+                disabled={loading}
+                required
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Select position" />
@@ -204,6 +303,8 @@ export default function AddPlayerDialog({
               value={formData.DateOfBirth}
               onChange={handleChange}
               required
+              disabled={loading}
+              max={new Date().toISOString().split("T")[0]} // Prevent future dates
             />
           </div>
 
@@ -216,6 +317,7 @@ export default function AddPlayerDialog({
               value={formData.Nationality}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
 
@@ -226,8 +328,9 @@ export default function AddPlayerDialog({
               name="PhotoURL"
               type="url"
               placeholder="https://example.com/photo.jpg"
-              value={formData.PhotoURL}
+              value={formData.PhotoURL || ""}
               onChange={handleChange}
+              disabled={loading}
             />
           </div>
 
@@ -235,12 +338,16 @@ export default function AddPlayerDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={onClose}
+              onClick={() => {
+                console.log("Cancel button clicked");
+                onClose();
+              }}
               className="flex-1"
               disabled={loading}
             >
               Cancel
             </Button>
+
             <Button
               type="submit"
               className="flex-1 bg-primary hover:bg-primary/90"

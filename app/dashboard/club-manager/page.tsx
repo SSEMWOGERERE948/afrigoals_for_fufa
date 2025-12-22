@@ -1,8 +1,14 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+
 import { DashboardLayout } from "@/components/dashboard/layout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import AddPlayerDialog from "@/components/dialogs/add-player-dialog";
+
 import {
   Users,
   CalendarDays,
@@ -12,97 +18,165 @@ import {
   Upload,
   Settings as SettingsIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import {
-  getClubPlayers,
-  getMatchesByClub,
-  getClubStatistics,
-} from "@/core/service";
-import { Player, Match, ClubStatistics } from "@/types/service";
-import AddPlayerDialog from "@/components/dialogs/add-player-dialog";
-import { Skeleton } from "@/components/ui/skeleton";
+
+import type { Club, Player, Match, ClubStatistics } from "@/types/service";
+import { getMatchesByClub, getClubStatistics } from "@/core/service";
+
+// ✅ matches your API response: { club: {...} }
+type ClubApiResponse = {
+  club: {
+    id: number;
+    leagues: any[];
+    name: string;
+    players: Player[];
+    uuid: string;
+  };
+};
+
+async function fetchClubFromApi(clubId: number): Promise<ClubApiResponse> {
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  const res = await fetch(`http://localhost:6767/api/v1/clubs/${clubId}`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Failed to fetch club. Status=${res.status}. Body=${txt}`);
+  }
+
+  return (await res.json()) as ClubApiResponse;
+}
+
+function getClubIdFromLocalStorage(): number | null {
+  try {
+    const userStr = localStorage.getItem("user");
+    if (!userStr) return null;
+
+    const user = JSON.parse(userStr);
+    const raw = user?.club_id ?? user?.ClubID ?? user?.clubId;
+    const clubId = Number(raw);
+
+    if (!Number.isFinite(clubId) || clubId <= 0) return null;
+    return clubId;
+  } catch {
+    return null;
+  }
+}
 
 export default function ClubManagerDashboard() {
   const [stats, setStats] = useState<ClubStatistics | null>(null);
+  const [clubName, setClubName] = useState<string>("");
+  const [clubId, setClubId] = useState<number | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
+
   const [showAddPlayer, setShowAddPlayer] = useState(false);
 
   useEffect(() => {
-    loadDashboardData();
+    void loadDashboardData();
   }, []);
 
   const loadDashboardData = async () => {
+    setLoading(true);
     try {
-      const userStr = localStorage.getItem("user");
-      if (!userStr) return;
+      const cid = getClubIdFromLocalStorage();
+      setClubId(cid);
 
-      const user = JSON.parse(userStr);
-      const clubId = user.ClubID;
-
-      if (!clubId) {
-        console.error("No club ID found for user");
+      if (!cid) {
+        console.error("No clubId found in localStorage user object.");
+        setClubName("");
+        setPlayers([]);
+        setMatches([]);
+        setStats(null);
         return;
       }
 
-      // Load stats, players, and matches in parallel
-      const [statsRes, playersRes, matchesRes] = await Promise.all([
-        getClubStatistics(clubId),
-        getClubPlayers(clubId),
-        getMatchesByClub(clubId),
+      // ✅ PICK INFO FROM YOUR API: /api/v1/clubs/:id
+      const clubPayload = await fetchClubFromApi(cid);
+
+      // clubPayload.club.name -> "Vipers Sc"
+      setClubName(clubPayload.club.name ?? "");
+      setPlayers(
+        Array.isArray(clubPayload.club.players) ? clubPayload.club.players : [],
+      );
+
+      // keep the rest (your existing API calls)
+      const [statsRes, matchesRes] = await Promise.all([
+        getClubStatistics(cid),
+        getMatchesByClub(cid),
       ]);
 
-      if (statsRes.success) setStats(statsRes.data);
-      if (playersRes.success) setPlayers(playersRes.data);
-      if (matchesRes.success) setMatches(matchesRes.data);
-    } catch (error) {
-      console.error("Failed to load dashboard data:", error);
+      setStats(statsRes?.success ? statsRes.data : null);
+      setMatches(matchesRes?.success ? matchesRes.data : []);
+    } catch (err) {
+      console.error("Failed to load dashboard:", err);
+      setClubName("");
+      setPlayers([]);
+      setMatches([]);
+      setStats(null);
     } finally {
       setLoading(false);
     }
   };
 
-  const statCards = [
-    {
-      title: "Squad Players",
-      value: stats?.TotalPlayers || 0,
-      icon: Users,
-      color: "text-blue-500",
-      bgColor: "bg-blue-500/10",
-    },
-    {
-      title: "Matches Played",
-      value: stats?.TotalMatches || 0,
-      icon: CalendarDays,
-      color: "text-green-500",
-      bgColor: "bg-green-500/10",
-    },
-    {
-      title: "Wins",
-      value: stats?.TotalWins || 0,
-      icon: Trophy,
-      color: "text-yellow-500",
-      bgColor: "bg-yellow-500/10",
-    },
-    {
-      title: "Goals Scored",
-      value: stats?.GoalsScored || 0,
-      icon: TrendingUp,
-      color: "text-orange-500",
-      bgColor: "bg-orange-500/10",
-    },
-  ];
+  const playersCount = players.length;
 
-  const topScorers = players
-    .filter((p) => p.Stats)
-    .sort((a, b) => (b.Stats?.Goals || 0) - (a.Stats?.Goals || 0))
-    .slice(0, 5);
+  const statCards = useMemo(
+    () => [
+      {
+        title: "Squad Players",
+        value: playersCount, // ✅ club.players.length
+        icon: Users,
+        color: "text-blue-500",
+        bgColor: "bg-blue-500/10",
+        href: clubId ? `/dashboard/club-manager/players/${clubId}` : undefined,
+      },
+      {
+        title: "Matches Played",
+        value: stats?.TotalMatches || 0,
+        icon: CalendarDays,
+        color: "text-green-500",
+        bgColor: "bg-green-500/10",
+      },
+      {
+        title: "Wins",
+        value: stats?.TotalWins || 0,
+        icon: Trophy,
+        color: "text-yellow-500",
+        bgColor: "bg-yellow-500/10",
+      },
+      {
+        title: "Goals Scored",
+        value: stats?.GoalsScored || 0,
+        icon: TrendingUp,
+        color: "text-orange-500",
+        bgColor: "bg-orange-500/10",
+      },
+    ],
+    [playersCount, stats, clubId],
+  );
 
-  const upcomingMatches = matches
-    .filter((m) => new Date(m.Date) > new Date())
-    .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
-    .slice(0, 3);
+  const topScorers = useMemo(() => {
+    return players
+      .filter((p) => p.Stats)
+      .sort((a, b) => (b.Stats?.Goals || 0) - (a.Stats?.Goals || 0))
+      .slice(0, 5);
+  }, [players]);
+
+  const upcomingMatches = useMemo(() => {
+    return matches
+      .filter((m) => new Date(m.Date) > new Date())
+      .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
+      .slice(0, 3);
+  }, [matches]);
 
   if (loading) {
     return (
@@ -110,7 +184,7 @@ export default function ClubManagerDashboard() {
         <div className="space-y-6">
           <Skeleton className="h-20 w-full" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[...Array(4)].map((_, i) => (
+            {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
@@ -122,32 +196,34 @@ export default function ClubManagerDashboard() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Header */}
+        {/* ✅ Welcome header uses club.name */}
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent mb-2">
-              Club Manager Dashboard
+              {clubName
+                ? `Welcome back, Manager — ${clubName}`
+                : "Welcome back, Manager"}
             </h1>
             <p className="text-muted-foreground">
               Manage your team, players, and match preparations
             </p>
           </div>
-          <div className="flex gap-3">
-            <Button
-              onClick={() => setShowAddPlayer(true)}
-              className="bg-primary hover:bg-primary/90"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Player
-            </Button>
-          </div>
+
+          <Button
+            type="button"
+            onClick={() => setShowAddPlayer(true)}
+            className="bg-primary hover:bg-primary/90"
+          >
+            <Plus className="w-4 h-4 mr-2" />
+            Add Player
+          </Button>
         </div>
 
-        {/* Stats Cards */}
+        {/* ✅ Squad card shows playersCount */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {statCards.map((stat) => {
             const Icon = stat.icon;
-            return (
+            const card = (
               <Card
                 key={stat.title}
                 className="relative overflow-hidden border-border bg-card hover:shadow-lg transition-shadow duration-300"
@@ -158,15 +234,33 @@ export default function ClubManagerDashboard() {
                       <Icon className={`${stat.color} w-6 h-6`} />
                     </div>
                   </div>
+
                   <div className="text-3xl font-bold mb-1">{stat.value}</div>
                   <div className="text-muted-foreground text-sm">
                     {stat.title}
                   </div>
+
+                  {stat.title === "Squad Players" && clubName && (
+                    <div className="mt-2 text-xs text-muted-foreground">
+                      Team:{" "}
+                      <span className="font-medium text-foreground">
+                        {clubName}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div
                   className={`absolute bottom-0 left-0 right-0 h-1 ${stat.bgColor}`}
                 />
               </Card>
+            );
+
+            return stat.href ? (
+              <Link key={stat.title} href={stat.href} className="block">
+                {card}
+              </Link>
+            ) : (
+              card
             );
           })}
         </div>
@@ -177,43 +271,43 @@ export default function ClubManagerDashboard() {
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold">Top Scorers</h2>
-                <Button variant="ghost" size="sm">
-                  View All
+                <Button variant="ghost" size="sm" asChild>
+                  <Link
+                    href={
+                      clubId ? `/dashboard/club-manager/players/${clubId}` : "#"
+                    }
+                  >
+                    View All
+                  </Link>
                 </Button>
               </div>
+
               <div className="space-y-3">
                 {topScorers.length > 0 ? (
-                  topScorers.map((player, i) => (
+                  topScorers.map((player) => (
                     <div
-                      key={player.ID}
-                      className="flex items-center justify-between p-4 bg-muted/40 rounded-lg hover:bg-muted/60 transition-colors"
+                      key={player.UUID}
+                      className="flex items-center justify-between"
                     >
-                      <div className="flex items-center space-x-3">
-                        <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center border-2 border-primary">
-                          <span className="text-primary font-bold text-sm">
-                            {player.JerseyNumber}
-                          </span>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-semibold">
+                          {player.Name?.[0] ?? "P"}
                         </div>
                         <div>
                           <div className="font-medium">{player.Name}</div>
-                          <div className="text-muted-foreground text-sm">
+                          <div className="text-xs text-muted-foreground">
                             {player.Position}
                           </div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-bold text-lg">
-                          {player.Stats?.Goals || 0}
-                        </div>
-                        <div className="text-muted-foreground text-xs">
-                          Goals
-                        </div>
+                      <div className="font-semibold">
+                        {player.Stats?.Goals ?? 0}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    No players yet. Add your first player!
+                  <div className="py-8 text-muted-foreground">
+                    No players found
                   </div>
                 )}
               </div>
@@ -229,37 +323,26 @@ export default function ClubManagerDashboard() {
                   View All
                 </Button>
               </div>
+
               <div className="space-y-3">
                 {upcomingMatches.length > 0 ? (
-                  upcomingMatches.map((match) => (
+                  upcomingMatches.map((m) => (
                     <div
-                      key={match.ID}
-                      className="p-4 bg-muted/40 rounded-lg hover:bg-muted/60 transition-colors"
+                      key={m.UUID}
+                      className="flex items-center justify-between"
                     >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-muted-foreground text-sm">
-                          {new Date(match.Date).toLocaleDateString()}
-                        </span>
-                        <span className="text-primary text-sm font-medium">
-                          {Math.ceil(
-                            (new Date(match.Date).getTime() -
-                              new Date().getTime()) /
-                              (1000 * 60 * 60 * 24),
-                          )}{" "}
-                          days
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="font-medium">Home</span>
-                        <span className="text-muted-foreground font-medium">
-                          VS
-                        </span>
-                        <span className="font-medium">Away</span>
+                      <div>
+                        <div className="font-medium">
+                          {m.HomeClubID} vs {m.AwayClubID}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {new Date(m.Date).toLocaleString()}
+                        </div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">
+                  <div className="py-8 text-muted-foreground">
                     No upcoming matches scheduled
                   </div>
                 )}
@@ -281,6 +364,7 @@ export default function ClubManagerDashboard() {
             <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
               <Button
+                type="button"
                 variant="outline"
                 className="h-auto py-4 flex-col gap-2 hover:bg-primary/10 hover:border-primary"
                 onClick={() => setShowAddPlayer(true)}
@@ -288,21 +372,27 @@ export default function ClubManagerDashboard() {
                 <Plus className="w-5 h-5" />
                 <span>Add New Player</span>
               </Button>
+
               <Button
+                type="button"
                 variant="outline"
                 className="h-auto py-4 flex-col gap-2 hover:bg-primary/10 hover:border-primary"
               >
                 <Upload className="w-5 h-5" />
                 <span>Upload Match Video</span>
               </Button>
+
               <Button
+                type="button"
                 variant="outline"
                 className="h-auto py-4 flex-col gap-2 hover:bg-primary/10 hover:border-primary"
               >
                 <Trophy className="w-5 h-5" />
                 <span>Set Formation</span>
               </Button>
+
               <Button
+                type="button"
                 variant="outline"
                 className="h-auto py-4 flex-col gap-2 hover:bg-primary/10 hover:border-primary"
               >
@@ -312,17 +402,16 @@ export default function ClubManagerDashboard() {
             </div>
           </div>
         </Card>
-      </div>
 
-      {/* Dialogs */}
-      <AddPlayerDialog
-        open={showAddPlayer}
-        onClose={() => setShowAddPlayer(false)}
-        onSuccess={() => {
-          setShowAddPlayer(false);
-          loadDashboardData();
-        }}
-      />
+        <AddPlayerDialog
+          open={showAddPlayer}
+          onClose={() => setShowAddPlayer(false)}
+          onSuccess={() => {
+            setShowAddPlayer(false);
+            void loadDashboardData();
+          }}
+        />
+      </div>
     </DashboardLayout>
   );
 }

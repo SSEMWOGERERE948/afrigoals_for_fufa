@@ -15,14 +15,14 @@ import {
   Crown,
   Target,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   getLeagueClubs,
   getLeagueStatistics,
   listMatches,
   getCurrentUser,
 } from "@/core/service";
-import { Club, LeagueStatistics, Match } from "@/types/service";
+import type { Club, LeagueStatistics, Match } from "@/types/service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { AddClubDialog } from "@/components/dialogs/add-club-dialog";
@@ -35,99 +35,131 @@ export default function LeagueManagerDashboard() {
   const [matches, setMatches] = useState<Match[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
   const [showAddClub, setShowAddClub] = useState(false);
   const [showCreateMatch, setShowCreateMatch] = useState(false);
   const [leagueId, setLeagueId] = useState<number | null>(null);
 
   useEffect(() => {
-    loadDashboardData();
+    void loadDashboardData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadDashboardData = async () => {
-    try {
-      setError(null);
+    setLoading(true);
+    setError(null);
 
+    try {
       // Get current user to get league ID
       const userResponse = await getCurrentUser();
+      const userLeagueId = userResponse?.league_id;
 
-      const userId = userResponse.league_id;
-      if (!userId) {
+      if (!userLeagueId) {
         setError("No league assigned to your account");
-        setLoading(false);
+        setLeagueId(null);
+        setStats(null);
+        setClubs([]);
+        setMatches([]);
         return;
       }
 
-      setLeagueId(userId);
+      setLeagueId(userLeagueId);
 
-      // Load league data in parallel
+      // Load data in parallel
       const [statsRes, clubsRes, matchesRes] = await Promise.all([
-        getLeagueStatistics(userId).catch(() => ({
-          success: false,
-          data: null,
-        })),
-        getLeagueClubs(userId).catch(() => ({ success: false, data: [] })),
+        getLeagueStatistics(userLeagueId).catch(() => null),
+        getLeagueClubs(userLeagueId).catch(() => [] as Club[]),
         listMatches().catch(() => ({ success: false, data: [] })),
       ]);
 
-      if (statsRes.success) setStats(statsRes.data);
-      if (clubsRes) setClubs(clubsRes as Club[]);
-      if (matchesRes.success) setMatches(matchesRes.data);
-    } catch (error: any) {
-      console.error("Failed to load dashboard data:", error);
-      setError(error.message || "Failed to load dashboard data");
+      // Stats (keep your existing behavior: if it returns ApiResponse, read .data, else null)
+      // If your getLeagueStatistics returns raw stats instead, change this accordingly.
+      if (statsRes && typeof statsRes === "object" && "data" in statsRes) {
+        // ApiResponse-like
+        const r = statsRes as any;
+        setStats(r?.data ?? null);
+      } else {
+        setStats((statsRes as unknown as LeagueStatistics) ?? null);
+      }
+
+      // ✅ Clubs: treat as raw Club[]
+      setClubs(Array.isArray(clubsRes) ? clubsRes : []);
+
+      // Matches: your listMatches seems to return ApiResponse-like
+      if (matchesRes?.success && Array.isArray(matchesRes.data)) {
+        setMatches(matchesRes.data);
+      } else {
+        setMatches([]);
+      }
+    } catch (e: any) {
+      console.error("Failed to load dashboard data:", e);
+      setError(e?.message || "Failed to load dashboard data");
+      setStats(null);
+      setClubs([]);
+      setMatches([]);
     } finally {
       setLoading(false);
     }
   };
 
-  const statCards = [
-    {
-      title: "Clubs in League",
-      value: stats?.club_count || 0,
-      icon: Building2,
-      color: "text-blue-500",
-      bgColor: "bg-blue-500/10",
-      description: "Active teams",
-    },
-    {
-      title: "Total Players",
-      value: stats?.player_count || 0,
-      icon: CalendarDays,
-      color: "text-green-500",
-      bgColor: "bg-green-500/10",
-      description: "Fixtures played",
-    },
-    {
-      title: "User Count",
-      value: stats?.user_count || 0,
-      icon: Target,
-      color: "text-purple-500",
-      bgColor: "bg-purple-500/10",
-      description: "Goals scored",
-    },
-    {
-      title: "Country",
-      value: stats?.country || 0,
-      icon: Users,
-      color: "text-orange-500",
-      bgColor: "bg-orange-500/10",
-      description: "Registered players",
-    },
-  ];
+  const clubsCount = clubs.length;
 
-  const upcomingMatches = matches
-    .filter((m) => new Date(m.Date) > new Date())
-    .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
-    .slice(0, 5);
+  const statCards = useMemo(
+    () => [
+      {
+        title: "Clubs in League",
+        value: clubsCount,
+        icon: Building2,
+        color: "text-blue-500",
+        bgColor: "bg-blue-500/10",
+        description: "Active teams",
+      },
+      {
+        title: "Total Players",
+        value: stats?.player_count || 0,
+        icon: Users,
+        color: "text-green-500",
+        bgColor: "bg-green-500/10",
+        description: "Registered players",
+      },
+      {
+        title: "User Count",
+        value: stats?.user_count || 0,
+        icon: Target,
+        color: "text-purple-500",
+        bgColor: "bg-purple-500/10",
+        description: "Active users",
+      },
+      {
+        title: "Country",
+        // Your type says `country: number`; keeping it as-is.
+        value: stats?.country || 0,
+        icon: Trophy,
+        color: "text-orange-500",
+        bgColor: "bg-orange-500/10",
+        description: "League region",
+      },
+    ],
+    [clubsCount, stats],
+  );
 
-  const recentMatches = matches
-    .filter(
-      (m) =>
-        new Date(m.Date) <= new Date() &&
-        (m.ScoreHome !== null || m.ScoreAway !== null),
-    )
-    .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime())
-    .slice(0, 5);
+  const upcomingMatches = useMemo(() => {
+    return matches
+      .filter((m) => new Date(m.Date) > new Date())
+      .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
+      .slice(0, 5);
+  }, [matches]);
+
+  const recentMatches = useMemo(() => {
+    return matches
+      .filter(
+        (m) =>
+          new Date(m.Date) <= new Date() &&
+          (m.ScoreHome !== null || m.ScoreAway !== null),
+      )
+      .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime())
+      .slice(0, 5);
+  }, [matches]);
 
   if (loading) {
     return (
@@ -135,26 +167,11 @@ export default function LeagueManagerDashboard() {
         <div className="space-y-6">
           <Skeleton className="h-20 w-full" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[...Array(4)].map((_, i) => (
+            {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
         </div>
-      </DashboardLayout>
-    );
-  }
-
-  if (error) {
-    return (
-      <DashboardLayout>
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
-          <AlertTitle>Error</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-        <Button onClick={loadDashboardData} className="mt-4">
-          Try Again
-        </Button>
       </DashboardLayout>
     );
   }
@@ -169,18 +186,19 @@ export default function LeagueManagerDashboard() {
               League Manager Dashboard
             </h1>
             <p className="text-muted-foreground">
-              Manage your league fixtures, teams, and standings
+              Manage clubs, fixtures, and league operations
             </p>
           </div>
+
           <div className="flex gap-3">
             <Button
               onClick={() => setShowAddClub(true)}
-              variant="outline"
-              className="border-primary text-primary hover:bg-primary/10"
+              className="bg-primary hover:bg-primary/90"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Club
             </Button>
+
             <Button
               onClick={() => setShowCreateMatch(true)}
               className="bg-primary hover:bg-primary/90"
@@ -190,6 +208,15 @@ export default function LeagueManagerDashboard() {
             </Button>
           </div>
         </div>
+
+        {/* Error */}
+        {error && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -248,6 +275,7 @@ export default function LeagueManagerDashboard() {
                     <div className="col-span-2 text-center">Played</div>
                     <div className="col-span-3 text-center">Points</div>
                   </div>
+
                   {clubs.slice(0, 8).map((club, i) => (
                     <div
                       key={club.id}
@@ -268,10 +296,12 @@ export default function LeagueManagerDashboard() {
                           {i + 1}
                         </div>
                       </div>
+
                       <div className="col-span-6 font-medium flex items-center gap-2">
                         {i < 3 && <Crown className="w-3 h-3 text-yellow-500" />}
                         {club.name}
                       </div>
+
                       <div className="col-span-2 text-center text-muted-foreground">
                         {Math.floor(Math.random() * 20)}
                       </div>
@@ -294,7 +324,7 @@ export default function LeagueManagerDashboard() {
             </div>
           </Card>
 
-          {/* Upcoming Matches */}
+          {/* Upcoming Fixtures */}
           <Card className="border-border bg-card">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
@@ -309,183 +339,92 @@ export default function LeagueManagerDashboard() {
                 </Link>
               </div>
 
-              <div className="space-y-3">
-                {upcomingMatches.length > 0 ? (
-                  upcomingMatches.map((match) => {
-                    const daysUntil = Math.ceil(
-                      (new Date(match.Date).getTime() - new Date().getTime()) /
-                        (1000 * 60 * 60 * 24),
-                    );
-                    return (
-                      <div
-                        key={match.ID}
-                        className="p-4 bg-muted/40 rounded-lg hover:bg-muted/60 transition-colors border border-border"
-                      >
-                        <div className="flex items-center justify-between mb-3">
-                          <span className="text-xs text-muted-foreground">
-                            {new Date(match.Date).toLocaleDateString("en-US", {
-                              weekday: "short",
-                              month: "short",
-                              day: "numeric",
-                            })}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full bg-primary/10 text-primary font-medium">
-                            {daysUntil === 0
-                              ? "Today"
-                              : daysUntil === 1
-                                ? "Tomorrow"
-                                : `${daysUntil} days`}
-                          </span>
+              {upcomingMatches.length > 0 ? (
+                <div className="space-y-3">
+                  {upcomingMatches.map((m) => (
+                    <div
+                      key={m.ID}
+                      className="p-3 rounded-lg border border-border hover:bg-muted/40 transition-colors"
+                    >
+                      <div className="flex justify-between text-sm">
+                        <div className="font-medium">
+                          Home #{m.HomeClubID} vs Away #{m.AwayClubID}
                         </div>
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="font-medium flex-1">Home Team</span>
-                          <span className="px-4 text-muted-foreground font-bold">
-                            VS
-                          </span>
-                          <span className="font-medium flex-1 text-right">
-                            Away Team
-                          </span>
+                        <div className="text-muted-foreground">
+                          {new Date(m.Date).toLocaleString()}
                         </div>
                       </div>
-                    );
-                  })
-                ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <CalendarDays className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                    <p className="mb-2">No upcoming matches scheduled</p>
-                    <Button onClick={() => setShowCreateMatch(true)} size="sm">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Schedule Match
-                    </Button>
-                  </div>
-                )}
-              </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-8 text-muted-foreground">
+                  <CalendarDays className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>No upcoming fixtures</p>
+                </div>
+              )}
             </div>
           </Card>
         </div>
 
-        {/* Recent Results & Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Recent Results */}
-          <Card className="lg:col-span-2 border-border bg-card">
+        {/* Recent Matches */}
+        {recentMatches.length > 0 && (
+          <Card className="border-border bg-card">
             <div className="p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5 text-green-500" />
+                  <TrendingUp className="w-5 h-5 text-primary" />
                   Recent Results
                 </h2>
               </div>
 
               <div className="space-y-3">
-                {recentMatches.length > 0 ? (
-                  recentMatches.map((match) => (
-                    <div
-                      key={match.ID}
-                      className="p-4 bg-muted/40 rounded-lg hover:bg-muted/60 transition-colors"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(match.Date).toLocaleDateString()}
-                        </span>
-                        <span className="text-xs px-2 py-1 rounded-full bg-green-500/10 text-green-500">
-                          Final
-                        </span>
+                {recentMatches.map((m) => (
+                  <div
+                    key={m.ID}
+                    className="p-3 rounded-lg border border-border"
+                  >
+                    <div className="flex justify-between text-sm">
+                      <div className="font-medium">
+                        Home #{m.HomeClubID} {m.ScoreHome ?? "-"} :{" "}
+                        {m.ScoreAway ?? "-"} Away #{m.AwayClubID}
                       </div>
-                      <div className="grid grid-cols-7 gap-2 items-center">
-                        <div className="col-span-3 text-sm font-medium">
-                          Home Team
-                        </div>
-                        <div className="col-span-1 text-center">
-                          <div className="flex items-center justify-center gap-1 font-bold">
-                            <span>{match.ScoreHome ?? 0}</span>
-                            <span className="text-muted-foreground">-</span>
-                            <span>{match.ScoreAway ?? 0}</span>
-                          </div>
-                        </div>
-                        <div className="col-span-3 text-sm font-medium text-right">
-                          Away Team
-                        </div>
+                      <div className="text-muted-foreground">
+                        {new Date(m.Date).toLocaleString()}
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <div className="text-center py-8 text-muted-foreground">
-                    No recent results available
                   </div>
-                )}
+                ))}
               </div>
             </div>
           </Card>
+        )}
 
-          {/* Quick Actions */}
-          <Card className="border-border bg-card">
-            <div className="p-6">
-              <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
-              <div className="space-y-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-auto py-3"
-                  onClick={() => setShowCreateMatch(true)}
-                >
-                  <CalendarDays className="w-4 h-4 mr-3" />
-                  Schedule New Match
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-auto py-3"
-                  onClick={() => setShowAddClub(true)}
-                >
-                  <Building2 className="w-4 h-4 mr-3" />
-                  Invite Club to League
-                </Button>
-                <Link href="/dashboard/league-manager/fixtures">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start h-auto py-3"
-                  >
-                    <Trophy className="w-4 h-4 mr-3" />
-                    Update Match Results
-                  </Button>
-                </Link>
-                <Link href="/dashboard/league-manager/stats">
-                  <Button
-                    variant="outline"
-                    className="w-full justify-start h-auto py-3"
-                  >
-                    <TrendingUp className="w-4 h-4 mr-3" />
-                    View Statistics
-                  </Button>
-                </Link>
-              </div>
-            </div>
-          </Card>
-        </div>
+        {/* Dialogs */}
+        {leagueId && (
+          <>
+            <AddClubDialog
+              open={showAddClub}
+              leagueId={leagueId}
+              onClose={() => setShowAddClub(false)}
+              onSuccess={() => {
+                setShowAddClub(false);
+                void loadDashboardData();
+              }}
+            />
+
+            <CreateMatchDialog
+              open={showCreateMatch}
+              clubs={clubs}
+              onClose={() => setShowCreateMatch(false)}
+              onSuccess={() => {
+                setShowCreateMatch(false);
+                void loadDashboardData();
+              }}
+            />
+          </>
+        )}
       </div>
-
-      {/* Dialogs */}
-      {leagueId && (
-        <>
-          <AddClubDialog
-            open={showAddClub}
-            leagueId={leagueId}
-            onClose={() => setShowAddClub(false)}
-            onSuccess={() => {
-              setShowAddClub(false);
-              loadDashboardData();
-            }}
-          />
-
-          <CreateMatchDialog
-            open={showCreateMatch}
-            clubs={clubs}
-            onClose={() => setShowCreateMatch(false)}
-            onSuccess={() => {
-              setShowCreateMatch(false);
-              loadDashboardData();
-            }}
-          />
-        </>
-      )}
     </DashboardLayout>
   );
 }

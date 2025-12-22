@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import type { LucideIcon } from "lucide-react";
 import {
   Home,
   Trophy,
@@ -21,76 +23,190 @@ interface SidebarProps {
   role: UserRole;
 }
 
-const roleNavigation: Record<
-  UserRole,
-  Array<{ name: string; href: string; icon: any }>
-> = {
+type MatchMode = "exact" | "prefix";
+type NavHref = string | ((clubId: number) => string);
+
+type NavItem = {
+  name: string;
+  href: NavHref;
+  icon: LucideIcon;
+  match?: MatchMode;
+};
+
+function getClubIdFromLocalStorage(): number | null {
+  try {
+    const userStr = localStorage.getItem("user");
+    if (!userStr) return null;
+
+    const user = JSON.parse(userStr);
+    const raw = user?.club_id ?? user?.ClubID ?? user?.clubId;
+    const clubId = Number(raw);
+
+    if (!Number.isFinite(clubId) || clubId <= 0) return null;
+    return clubId;
+  } catch {
+    return null;
+  }
+}
+
+const roleNavigation: Record<UserRole, NavItem[]> = {
   afrigoals_admin: [
-    { name: "Dashboard", href: "/dashboard/admin", icon: Home },
-    { name: "Leagues", href: "/dashboard/admin/leagues", icon: Trophy },
-    { name: "Clubs", href: "/dashboard/admin/clubs", icon: Building2 },
-    { name: "Users", href: "/dashboard/admin/users", icon: Users },
-    { name: "News Management", href: "/dashboard/admin/news", icon: Newspaper },
-    { name: "Settings", href: "/dashboard/admin/settings", icon: Settings },
+    { name: "Dashboard", href: "/dashboard/admin", icon: Home, match: "exact" },
+    {
+      name: "Leagues",
+      href: "/dashboard/admin/leagues",
+      icon: Trophy,
+      match: "prefix",
+    },
+    {
+      name: "Clubs",
+      href: "/dashboard/admin/clubs",
+      icon: Building2,
+      match: "prefix",
+    },
+    {
+      name: "Users",
+      href: "/dashboard/admin/users",
+      icon: Users,
+      match: "prefix",
+    },
+    {
+      name: "News Management",
+      href: "/dashboard/admin/news",
+      icon: Newspaper,
+      match: "prefix",
+    },
+    {
+      name: "Settings",
+      href: "/dashboard/admin/settings",
+      icon: Settings,
+      match: "prefix",
+    },
   ],
   league: [
-    { name: "Dashboard", href: "/dashboard/league-manager", icon: Home },
+    {
+      name: "Dashboard",
+      href: "/dashboard/league-manager",
+      icon: Home,
+      match: "exact",
+    },
     {
       name: "My League",
       href: "/dashboard/league-manager/league",
       icon: Trophy,
+      match: "prefix",
     },
-    { name: "Clubs", href: "/dashboard/league-manager/clubs", icon: Building2 },
+    {
+      name: "Clubs",
+      href: "/dashboard/league-manager/clubs",
+      icon: Building2,
+      match: "prefix",
+    },
     {
       name: "Fixtures",
       href: "/dashboard/league-manager/fixtures",
       icon: CalendarDays,
+      match: "prefix",
     },
     {
       name: "Statistics",
       href: "/dashboard/league-manager/stats",
       icon: BarChart3,
+      match: "prefix",
     },
     {
       name: "Settings",
       href: "/dashboard/league-manager/settings",
       icon: Settings,
+      match: "prefix",
     },
   ],
   club_manager: [
-    { name: "Dashboard", href: "/dashboard/club-manager", icon: Home },
-    { name: "My Club", href: "/dashboard/club-manager/club", icon: Building2 },
-    { name: "Players", href: "/dashboard/club-manager/players", icon: Users },
+    {
+      name: "Dashboard",
+      href: "/dashboard/club-manager",
+      icon: Home,
+      match: "exact",
+    },
+    {
+      name: "My Club",
+      href: "/dashboard/club-manager/club",
+      icon: Building2,
+      match: "prefix",
+    },
+    {
+      name: "Players",
+      href: (clubId: number) => `/dashboard/club-manager/players/${clubId}`,
+      icon: Users,
+      match: "prefix",
+    },
     {
       name: "Matches",
       href: "/dashboard/club-manager/matches",
       icon: CalendarDays,
+      match: "prefix",
     },
-    { name: "Videos", href: "/dashboard/club-manager/videos", icon: Video },
+    {
+      name: "Videos",
+      href: "/dashboard/club-manager/videos",
+      icon: Video,
+      match: "prefix",
+    },
     {
       name: "Statistics",
       href: "/dashboard/club-manager/stats",
       icon: BarChart3,
+      match: "prefix",
     },
     {
       name: "Settings",
       href: "/dashboard/club-manager/settings",
       icon: Settings,
+      match: "prefix",
     },
   ],
 };
 
+function isActiveRoute(
+  pathname: string,
+  href: string,
+  match: MatchMode = "prefix",
+) {
+  if (match === "exact") return pathname === href;
+  return pathname === href || pathname.startsWith(href + "/");
+}
+
 export function Sidebar({ role }: SidebarProps) {
   const pathname = usePathname();
+
+  // ✅ Load clubId on mount (client-only)
+  const [clubId, setClubId] = useState<number | null>(null);
+
   const navigation = roleNavigation[role] || roleNavigation.club_manager;
 
-  const getRoleLabel = (role: UserRole) => {
+  useEffect(() => {
+    if (role === "club_manager") {
+      setClubId(getClubIdFromLocalStorage());
+    } else {
+      setClubId(null);
+    }
+  }, [role]);
+
+  const getRoleLabel = (r: UserRole) => {
     const labels: Record<UserRole, string> = {
       afrigoals_admin: "Admin",
       league: "League Manager",
       club_manager: "Club Manager",
     };
-    return labels[role] || "User";
+    return labels[r] || "User";
+  };
+
+  const resolveHref = (href: NavHref): string | null => {
+    if (typeof href === "function") {
+      if (!clubId) return null;
+      return href(clubId);
+    }
+    return href;
   };
 
   return (
@@ -115,38 +231,59 @@ export function Sidebar({ role }: SidebarProps) {
       <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
         {navigation.map((item) => {
           const Icon = item.icon;
-          const isActive =
-            pathname === item.href ||
-            (pathname.startsWith(item.href + "/") && item.href !== "/");
+          const href = resolveHref(item.href);
+          const disabled = typeof item.href === "function" && !clubId;
+          const active = href
+            ? isActiveRoute(pathname, href, item.match ?? "prefix")
+            : false;
+
+          // ✅ If dynamic route and clubId isn't ready, render disabled item (no weird navigation)
+          if (disabled) {
+            return (
+              <button
+                key={item.name}
+                type="button"
+                className={cn(
+                  "group w-full flex items-center space-x-3 px-4 py-3.5 rounded-xl transition-all duration-200 relative overflow-hidden",
+                  "text-white/50 bg-white/5 cursor-not-allowed",
+                )}
+                aria-disabled="true"
+                title="Club ID not available yet"
+              >
+                <Icon size={20} className="transition-transform" />
+                <span className="font-semibold">{item.name}</span>
+              </button>
+            );
+          }
 
           return (
             <Link
               key={item.name}
-              href={item.href}
+              href={href!}
               className={cn(
                 "group flex items-center space-x-3 px-4 py-3.5 rounded-xl transition-all duration-200 relative overflow-hidden",
-                isActive
+                active
                   ? "bg-white text-primary shadow-lg"
                   : "text-white/90 hover:bg-white/10 hover:text-white backdrop-blur-sm",
               )}
             >
-              {isActive && <div className="absolute inset-0 bg-white" />}
+              {active && <div className="absolute inset-0 bg-white" />}
               <Icon
                 size={20}
                 className={cn(
                   "relative z-10 transition-transform group-hover:scale-110",
-                  isActive ? "text-primary" : "text-white/90",
+                  active ? "text-primary" : "text-white/90",
                 )}
               />
               <span
                 className={cn(
                   "relative z-10 font-semibold",
-                  isActive ? "text-primary" : "text-white/90",
+                  active ? "text-primary" : "text-white/90",
                 )}
               >
                 {item.name}
               </span>
-              {isActive && (
+              {active && (
                 <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-primary rounded-l-full" />
               )}
             </Link>

@@ -32,8 +32,22 @@ export default function LoginPage() {
 
     try {
       const response = await login(formData);
+      console.log("Login response:", response);
+
+      // ✅ CRITICAL: Save token and user to localStorage
+      if (response.token) {
+        localStorage.setItem("token", response.token);
+        console.log("Token saved to localStorage");
+      }
+
+      if (response.user) {
+        localStorage.setItem("user", JSON.stringify(response.user));
+        console.log("User saved to localStorage:", response.user);
+      }
+
       const user: User = response.user;
-      // role-based routing
+
+      // Role-based routing
       if (user.role === "afrigoals_admin") {
         router.push("/dashboard/admin");
       } else if (user.role === "league") {
@@ -44,6 +58,7 @@ export default function LoginPage() {
         throw new Error("Unknown user role");
       }
     } catch (err: any) {
+      console.error("Login error:", err);
       setError(err.response?.data?.message || "Invalid email or password");
     } finally {
       setIsLoading(false);

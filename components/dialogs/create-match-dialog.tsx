@@ -1,184 +1,232 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { createMatch } from "@/core/service";
-import { CreateMatchRequest, Club } from "@/types/service";
-import { Loader2, CalendarDays } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
-interface CreateMatchDialogProps {
+import type { Club } from "@/types/service";
+
+type Props = {
   open: boolean;
-  clubs: Club[];
   onClose: () => void;
   onSuccess: () => void;
+  clubs: Club[]; // pass league clubs here so user can pick Home/Away
+};
+
+/**
+ * Converts "YYYY-MM-DDTHH:mm" (from datetime-local) to RFC3339 with timezone offset.
+ * Example: "2025-12-25T17:45" -> "2025-12-25T17:45:00+03:00"
+ *
+ * If you want UTC, you can convert to "Z" instead, but +03:00 matches your environment.
+ */
+function toRFC3339WithOffset(datetimeLocal: string, offset = "+03:00"): string {
+  if (!datetimeLocal) return "";
+  // datetimeLocal is "YYYY-MM-DDTHH:mm"
+  return `${datetimeLocal}:00${offset}`;
 }
 
-export function CreateMatchDialog({
-  open,
-  clubs,
-  onClose,
-  onSuccess,
-}: CreateMatchDialogProps) {
-  const { toast } = useToast();
-  const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState<CreateMatchRequest>({
-    HomeClubID: 0,
-    AwayClubID: 0,
-    Date: "",
+/**
+ * IMPORTANT:
+ * Your backend CreateMatch expects:
+ * {
+ *   home_club_id: number,
+ *   away_club_id: number,
+ *   date: string (RFC3339 or YYYY-MM-DD)
+ * }
+ */
+async function createMatchApi(payload: {
+  home_club_id: number;
+  away_club_id: number;
+  date: string;
+}) {
+  const token =
+    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+  const res = await fetch("http://localhost:6767/api/v1/matches", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(payload),
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  if (!res.ok) {
+    const text = await res.text();
+    // your API seems to return {error:"..."} sometimes
+    try {
+      const j = JSON.parse(text);
+      throw new Error(j?.error || j?.message || text);
+    } catch {
+      throw new Error(text);
+    }
+  }
 
-    if (formData.HomeClubID === formData.AwayClubID) {
+  return res.json();
+}
+
+export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
+  const { toast } = useToast();
+
+  const [submitting, setSubmitting] = useState(false);
+
+  const [homeClubId, setHomeClubId] = useState<number | "">("");
+  const [awayClubId, setAwayClubId] = useState<number | "">("");
+  const [dateLocal, setDateLocal] = useState<string>(""); // "YYYY-MM-DDTHH:mm"
+
+  useEffect(() => {
+    if (!open) return;
+    // reset when opening
+    setHomeClubId("");
+    setAwayClubId("");
+    setDateLocal("");
+    setSubmitting(false);
+  }, [open]);
+
+  const canSubmit = useMemo(() => {
+    return (
+      typeof homeClubId === "number" &&
+      typeof awayClubId === "number" &&
+      homeClubId > 0 &&
+      awayClubId > 0 &&
+      homeClubId !== awayClubId &&
+      dateLocal.trim().length > 0
+    );
+  }, [homeClubId, awayClubId, dateLocal]);
+
+  const handleCreate = async () => {
+    if (!canSubmit) {
       toast({
-        title: "Error",
-        description: "Home and away clubs must be different",
+        title: "Missing information",
+        description:
+          "Select Home club, Away club, and date/time (Home and Away must be different).",
         variant: "destructive",
       });
       return;
     }
 
-    setLoading(true);
+    setSubmitting(true);
     try {
-      const response = await createMatch(formData);
+      const payload = {
+        home_club_id: homeClubId as number,
+        away_club_id: awayClubId as number,
+        date: toRFC3339WithOffset(dateLocal, "+03:00"),
+      };
 
-      if (response.success) {
-        toast({
-          title: "Success",
-          description: "Match scheduled successfully",
-        });
-        onSuccess();
-        setFormData({
-          HomeClubID: 0,
-          AwayClubID: 0,
-          Date: "",
-        });
-      }
-    } catch (error: any) {
+      await createMatchApi(payload);
+
       toast({
-        title: "Error",
-        description: error.response?.data?.error || "Failed to create match",
+        title: "Match created",
+        description: "The match has been created successfully.",
+      });
+
+      onSuccess();
+      onClose();
+    } catch (e: any) {
+      console.error(e);
+      toast({
+        title: "Create match failed",
+        description: e?.message ?? "Could not create match",
         variant: "destructive",
       });
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+    <Dialog open={open} onOpenChange={(v) => (!v ? onClose() : null)}>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarDays className="w-5 h-5 text-primary" />
-            Schedule New Match
-          </DialogTitle>
-          <DialogDescription>
-            Create a new fixture between two clubs in your league
-          </DialogDescription>
+          <DialogTitle>Create Match</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <Label htmlFor="HomeClubID">Home Club *</Label>
-            <Select
-              value={formData.HomeClubID.toString()}
-              onValueChange={(value) =>
-                setFormData({ ...formData, HomeClubID: parseInt(value) })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select home club" />
-              </SelectTrigger>
-              <SelectContent>
-                {clubs.map((club) => (
-                  <SelectItem key={club.id} value={club.id.toString()}>
-                    {club.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        {/* Home club */}
+        <div className="space-y-2">
+          <Label>Home Club</Label>
+          <select
+            className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={homeClubId}
+            onChange={(e) =>
+              setHomeClubId(e.target.value ? Number(e.target.value) : "")
+            }
+          >
+            <option value="">Select home club</option>
+            {clubs.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="AwayClubID">Away Club *</Label>
-            <Select
-              value={formData.AwayClubID.toString()}
-              onValueChange={(value) =>
-                setFormData({ ...formData, AwayClubID: parseInt(value) })
-              }
-            >
-              <SelectTrigger>
-                <SelectValue placeholder="Select away club" />
-              </SelectTrigger>
-              <SelectContent>
-                {clubs.map((club) => (
-                  <SelectItem key={club.id} value={club.id.toString()}>
-                    {club.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+        {/* Away club */}
+        <div className="space-y-2 mt-4">
+          <Label>Away Club</Label>
+          <select
+            className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={awayClubId}
+            onChange={(e) =>
+              setAwayClubId(e.target.value ? Number(e.target.value) : "")
+            }
+          >
+            <option value="">Select away club</option>
+            {clubs.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
 
-          <div className="space-y-2">
-            <Label htmlFor="Date">Match Date & Time *</Label>
-            <Input
-              id="Date"
-              name="Date"
-              type="datetime-local"
-              value={formData.Date}
-              onChange={(e) =>
-                setFormData({ ...formData, Date: e.target.value })
-              }
-              required
-            />
-          </div>
+          {typeof homeClubId === "number" &&
+            typeof awayClubId === "number" &&
+            homeClubId === awayClubId && (
+              <p className="text-xs text-destructive mt-1">
+                Home and Away clubs must be different.
+              </p>
+            )}
+        </div>
 
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="flex-1"
-              disabled={loading}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              className="flex-1 bg-primary hover:bg-primary/90"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Creating...
-                </>
-              ) : (
-                "Schedule Match"
-              )}
-            </Button>
-          </div>
-        </form>
+        {/* Date */}
+        <div className="space-y-2 mt-4">
+          <Label>Date & Time</Label>
+          <input
+            type="datetime-local"
+            className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+            value={dateLocal}
+            onChange={(e) => setDateLocal(e.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Saved as RFC3339:{" "}
+            <span className="font-medium">
+              {dateLocal ? toRFC3339WithOffset(dateLocal) : "—"}
+            </span>
+          </p>
+        </div>
+
+        <div className="flex justify-end gap-2 mt-6">
+          <Button variant="outline" onClick={onClose} disabled={submitting}>
+            Cancel
+          </Button>
+          <Button onClick={handleCreate} disabled={!canSubmit || submitting}>
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                Creating...
+              </>
+            ) : (
+              "Create Match"
+            )}
+          </Button>
+        </div>
       </DialogContent>
     </Dialog>
   );
