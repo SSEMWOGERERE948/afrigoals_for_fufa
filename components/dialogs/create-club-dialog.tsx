@@ -30,7 +30,7 @@ export function CreateClubDialog({
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CreateClubRequest>({
-    Name: "",
+    name: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,7 +47,7 @@ export function CreateClubDialog({
         });
         onSuccess();
         setFormData({
-          Name: "",
+          name: "",
         });
       }
     } catch (error: any) {
@@ -86,9 +86,9 @@ export function CreateClubDialog({
             <Label htmlFor="Name">Club Name *</Label>
             <Input
               id="Name"
-              name="Name"
+              name="name"
               placeholder="e.g., Enyimba FC"
-              value={formData.Name}
+              value={formData.name}
               onChange={handleChange}
               required
             />

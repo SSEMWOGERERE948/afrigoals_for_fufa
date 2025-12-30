@@ -54,6 +54,8 @@ import type {
   ApiResponse,
   ApiError,
   PaginatedResponse,
+  LineupPlayer,
+  LineupPlayerInput,
 } from "@/types/service";
 
 export const register = async (
@@ -1004,7 +1006,108 @@ export const deleteMatch = async (id: number): Promise<ApiResponse<string>> => {
 // FORMATION ENDPOINTS
 // ========================================
 
-export const setMatchFormation = async (
+// ========================================
+// FORMATION ENDPOINTS
+// ========================================
+
+// List formations with filters
+export const listFormations = async (params?: {
+  page?: number;
+  per_page?: number;
+  match_id?: number;
+  club_id?: number;
+  formation?: string;
+}): Promise<PaginatedResponse<Formation>> => {
+  try {
+    const response = await AxiosInstance.get<PaginatedResponse<Formation>>(
+      "/api/v1/formations",
+      { params },
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("List formations failed:", error);
+    throw error;
+  }
+};
+
+// Get formation by ID
+export const getFormationByID = async (
+  id: number,
+): Promise<ApiResponse<Formation>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<Formation>>(
+      `/api/v1/formations/${id}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get formation by ID failed:", error);
+    throw error;
+  }
+};
+
+// Get formation by UUID
+export const getFormationByUUID = async (
+  uuid: string,
+): Promise<ApiResponse<Formation>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<Formation>>(
+      `/api/v1/formations/uuid/${uuid}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get formation by UUID failed:", error);
+    throw error;
+  }
+};
+
+// Get formations by match
+export const getFormationsByMatch = async (
+  matchId: number,
+): Promise<ApiResponse<Formation[]>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<Formation[]>>(
+      `/api/v1/formations/match/${matchId}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get formations by match failed:", error);
+    throw error;
+  }
+};
+
+// Get formations by club
+export const getFormationsByClub = async (
+  clubId: number,
+): Promise<ApiResponse<Formation[]>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<Formation[]>>(
+      `/api/v1/formations/club/${clubId}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get formations by club failed:", error);
+    throw error;
+  }
+};
+
+// Get formation by match and club
+export const getFormationByMatchAndClub = async (
+  matchId: number,
+  clubId: number,
+): Promise<ApiResponse<Formation>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<Formation>>(
+      `/api/v1/formations/match/${matchId}/club/${clubId}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get formation by match and club failed:", error);
+    throw error;
+  }
+};
+
+// Create formation
+export const createFormation = async (
   data: SetFormationRequest,
 ): Promise<ApiResponse<Formation>> => {
   try {
@@ -1014,11 +1117,32 @@ export const setMatchFormation = async (
     );
     return response.data;
   } catch (error: any) {
-    console.error("Set match formation failed:", error);
+    console.error("Create formation failed:", error);
     throw error;
   }
 };
 
+// Update formation
+export const updateFormation = async (
+  id: number,
+  data: {
+    formation?: string;
+    lineup?: LineupPlayerInput[];
+  },
+): Promise<ApiResponse<Formation>> => {
+  try {
+    const response = await AxiosInstance.put<ApiResponse<Formation>>(
+      `/api/v1/formations/${id}`,
+      data,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Update formation failed:", error);
+    throw error;
+  }
+};
+
+// Delete formation
 export const deleteFormation = async (
   id: number,
 ): Promise<ApiResponse<string>> => {
@@ -1029,6 +1153,61 @@ export const deleteFormation = async (
     return response.data;
   } catch (error: any) {
     console.error("Delete formation failed:", error);
+    throw error;
+  }
+};
+
+// ========================================
+// LINEUP PLAYER ENDPOINTS
+// ========================================
+
+// Get lineup player by ID
+export const getLineupPlayer = async (
+  id: number,
+): Promise<ApiResponse<LineupPlayer>> => {
+  try {
+    const response = await AxiosInstance.get<ApiResponse<LineupPlayer>>(
+      `/api/v1/lineup-players/${id}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Get lineup player failed:", error);
+    throw error;
+  }
+};
+
+// Update lineup player
+export const updateLineupPlayer = async (
+  id: number,
+  data: {
+    position?: string;
+    x?: number;
+    y?: number;
+  },
+): Promise<ApiResponse<LineupPlayer>> => {
+  try {
+    const response = await AxiosInstance.put<ApiResponse<LineupPlayer>>(
+      `/api/v1/lineup-players/${id}`,
+      data,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Update lineup player failed:", error);
+    throw error;
+  }
+};
+
+// Delete lineup player
+export const deleteLineupPlayer = async (
+  id: number,
+): Promise<ApiResponse<string>> => {
+  try {
+    const response = await AxiosInstance.delete<ApiResponse<string>>(
+      `/api/v1/lineup-players/${id}`,
+    );
+    return response.data;
+  } catch (error: any) {
+    console.error("Delete lineup player failed:", error);
     throw error;
   }
 };

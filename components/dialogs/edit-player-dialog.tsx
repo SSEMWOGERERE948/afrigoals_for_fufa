@@ -67,12 +67,12 @@ export function EditPlayerDialog({
 
   useEffect(() => {
     if (!player) return;
-    setName(player.Name ?? "");
-    setJerseyNumber(player.JerseyNumber ? String(player.JerseyNumber) : "");
-    setPosition(player.Position ?? "");
-    setNationality(player.Nationality ?? "");
-    setDateOfBirth(player.DateOfBirth ?? "");
-    setPhotoURL(player.PhotoURL ?? "");
+    setName(player.name ?? "");
+    setJerseyNumber(player.jersey_number ? String(player.jersey_number) : "");
+    setPosition(player.position ?? "");
+    setNationality(player.nationality ?? "");
+    setDateOfBirth(player.date_of_birth ?? "");
+    setPhotoURL(player.photo_url ?? "");
   }, [player]);
 
   const submit = async () => {
@@ -98,18 +98,18 @@ export function EditPlayerDialog({
     }
 
     const payload: UpdatePlayerRequest = {
-      Name: name.trim(),
-      JerseyNumber: jersey,
-      Position: position.trim() || undefined,
-      Nationality: nationality.trim() || undefined,
-      DateOfBirth: dateOfBirth.trim() || undefined,
-      PhotoURL: photoURL.trim() || undefined,
+      name: name.trim(),
+      jersey_number: jersey,
+      position: position.trim() || undefined,
+      nationality: nationality.trim() || undefined,
+      date_of_birth: dateOfBirth.trim() || undefined,
+      photo_url: photoURL.trim() || undefined,
       // ClubID?: optional; keep unchanged here
     };
 
     setSaving(true);
     try {
-      await updatePlayer(player.ID, payload);
+      await updatePlayer(player.id, payload);
       toast({ title: "Updated", description: "Player updated successfully" });
       onSuccess();
     } catch (e) {

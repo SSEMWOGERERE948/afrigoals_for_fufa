@@ -141,21 +141,21 @@ export default function ClubManagerDashboard() {
       },
       {
         title: "Matches Played",
-        value: stats?.TotalMatches || 0,
+        value: stats?.total_matches || 0,
         icon: CalendarDays,
         color: "text-green-500",
         bgColor: "bg-green-500/10",
       },
       {
         title: "Wins",
-        value: stats?.TotalWins || 0,
+        value: stats?.total_wins || 0,
         icon: Trophy,
         color: "text-yellow-500",
         bgColor: "bg-yellow-500/10",
       },
       {
         title: "Goals Scored",
-        value: stats?.GoalsScored || 0,
+        value: stats?.goals_scored || 0,
         icon: TrendingUp,
         color: "text-orange-500",
         bgColor: "bg-orange-500/10",
@@ -166,15 +166,15 @@ export default function ClubManagerDashboard() {
 
   const topScorers = useMemo(() => {
     return players
-      .filter((p) => p.Stats)
-      .sort((a, b) => (b.Stats?.Goals || 0) - (a.Stats?.Goals || 0))
+      .filter((p) => p.stats)
+      .sort((a, b) => (b.stats?.goals || 0) - (a.stats?.goals || 0))
       .slice(0, 5);
   }, [players]);
 
   const upcomingMatches = useMemo(() => {
     return matches
-      .filter((m) => new Date(m.Date) > new Date())
-      .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
+      .filter((m) => new Date(m.date) > new Date())
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 3);
   }, [matches]);
 
@@ -286,22 +286,22 @@ export default function ClubManagerDashboard() {
                 {topScorers.length > 0 ? (
                   topScorers.map((player) => (
                     <div
-                      key={player.UUID}
+                      key={player.uuid}
                       className="flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-semibold">
-                          {player.Name?.[0] ?? "P"}
+                          {player.name?.[0] ?? "P"}
                         </div>
                         <div>
-                          <div className="font-medium">{player.Name}</div>
+                          <div className="font-medium">{player.name}</div>
                           <div className="text-xs text-muted-foreground">
-                            {player.Position}
+                            {player.position}
                           </div>
                         </div>
                       </div>
                       <div className="font-semibold">
-                        {player.Stats?.Goals ?? 0}
+                        {player.stats?.goals ?? 0}
                       </div>
                     </div>
                   ))
@@ -328,15 +328,15 @@ export default function ClubManagerDashboard() {
                 {upcomingMatches.length > 0 ? (
                   upcomingMatches.map((m) => (
                     <div
-                      key={m.UUID}
+                      key={m.uuid}
                       className="flex items-center justify-between"
                     >
                       <div>
                         <div className="font-medium">
-                          {m.HomeClubID} vs {m.AwayClubID}
+                          {m.home_club_id} vs {m.away_club_id}
                         </div>
                         <div className="text-xs text-muted-foreground">
-                          {new Date(m.Date).toLocaleString()}
+                          {new Date(m.date).toLocaleString()}
                         </div>
                       </div>
                     </div>

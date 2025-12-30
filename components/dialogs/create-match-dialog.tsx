@@ -21,27 +21,12 @@ type Props = {
   clubs: Club[]; // pass league clubs here so user can pick Home/Away
 };
 
-/**
- * Converts "YYYY-MM-DDTHH:mm" (from datetime-local) to RFC3339 with timezone offset.
- * Example: "2025-12-25T17:45" -> "2025-12-25T17:45:00+03:00"
- *
- * If you want UTC, you can convert to "Z" instead, but +03:00 matches your environment.
- */
 function toRFC3339WithOffset(datetimeLocal: string, offset = "+03:00"): string {
   if (!datetimeLocal) return "";
   // datetimeLocal is "YYYY-MM-DDTHH:mm"
   return `${datetimeLocal}:00${offset}`;
 }
 
-/**
- * IMPORTANT:
- * Your backend CreateMatch expects:
- * {
- *   home_club_id: number,
- *   away_club_id: number,
- *   date: string (RFC3339 or YYYY-MM-DD)
- * }
- */
 async function createMatchApi(payload: {
   home_club_id: number;
   away_club_id: number;

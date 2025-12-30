@@ -133,15 +133,15 @@ export default function ClubPlayersPage() {
     if (searchQuery) {
       filtered = filtered.filter(
         (player) =>
-          player.Name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          player.Nationality?.toLowerCase().includes(searchQuery.toLowerCase()),
+          player.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          player.nationality?.toLowerCase().includes(searchQuery.toLowerCase()),
       );
     }
 
     // Position filter
     if (positionFilter !== "all") {
       filtered = filtered.filter(
-        (player) => player.Position === positionFilter,
+        (player) => player.position === positionFilter,
       );
     }
 
@@ -192,28 +192,28 @@ export default function ClubPlayersPage() {
   const getPositionCount = (positionType: string) => {
     switch (positionType) {
       case "Goalkeeper":
-        return players.filter((p) => p.Position === "Goalkeeper").length;
+        return players.filter((p) => p.position === "Goalkeeper").length;
       case "Defender":
         return players.filter(
           (p) =>
-            p.Position === "Defender" ||
-            p.Position === "Left Back" ||
-            p.Position === "Right Back" ||
-            p.Position === "Center Back",
+            p.position === "Defender" ||
+            p.position === "Left Back" ||
+            p.position === "Right Back" ||
+            p.position === "Center Back",
         ).length;
       case "Midfielder":
         return players.filter(
           (p) =>
-            p.Position === "Midfielder" ||
-            p.Position === "Defensive Midfielder" ||
-            p.Position === "Attacking Midfielder",
+            p.position === "Midfielder" ||
+            p.position === "Defensive Midfielder" ||
+            p.position === "Attacking Midfielder",
         ).length;
       case "Forward":
         return players.filter(
           (p) =>
-            p.Position === "Forward" ||
-            p.Position === "Winger" ||
-            p.Position === "Striker",
+            p.position === "Forward" ||
+            p.position === "Winger" ||
+            p.position === "Striker",
         ).length;
       default:
         return 0;
@@ -383,19 +383,19 @@ export default function ClubPlayersPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPlayers.map((player) => (
               <Card
-                key={player.UUID}
+                key={player.uuid}
                 className="overflow-hidden hover:shadow-lg transition-shadow"
               >
                 <div className="p-6">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary to-primary/50 flex items-center justify-center text-white text-xl font-bold">
-                        {player.JerseyNumber}
+                        {player.jersey_number}
                       </div>
                       <div>
-                        <h3 className="font-semibold text-lg">{player.Name}</h3>
-                        <Badge className={getPositionColor(player.Position)}>
-                          {player.Position}
+                        <h3 className="font-semibold text-lg">{player.name}</h3>
+                        <Badge className={getPositionColor(player.position)}>
+                          {player.position}
                         </Badge>
                       </div>
                     </div>
@@ -426,23 +426,23 @@ export default function ClubPlayersPage() {
                       <span className="text-muted-foreground">
                         Nationality:
                       </span>
-                      <span className="font-medium">{player.Nationality}</span>
+                      <span className="font-medium">{player.nationality}</span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Age:</span>
                       <span className="font-medium">
-                        {player.DateOfBirth
+                        {player.date_of_birth
                           ? new Date().getFullYear() -
-                            new Date(player.DateOfBirth).getFullYear()
+                            new Date(player.date_of_birth).getFullYear()
                           : "N/A"}
                       </span>
                     </div>
-                    {player.Stats && (
+                    {player.stats && (
                       <>
                         <div className="flex justify-between">
                           <span className="text-muted-foreground">Goals:</span>
                           <span className="font-medium">
-                            {player.Stats.Goals || 0}
+                            {player.stats.goals || 0}
                           </span>
                         </div>
                         <div className="flex justify-between">
@@ -450,7 +450,7 @@ export default function ClubPlayersPage() {
                             Assists:
                           </span>
                           <span className="font-medium">
-                            {player.Stats.Assists || 0}
+                            {player.stats.assists || 0}
                           </span>
                         </div>
                         <div className="flex justify-between">
@@ -458,7 +458,7 @@ export default function ClubPlayersPage() {
                             Matches:
                           </span>
                           <span className="font-medium">
-                            {player.Stats.Matches || 0}
+                            {player.stats.matches || 0}
                           </span>
                         </div>
                       </>

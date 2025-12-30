@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Calendar,
@@ -20,6 +19,7 @@ import {
   Edit,
   Save,
   X,
+  Eye,
 } from "lucide-react";
 import {
   Select,
@@ -36,86 +36,24 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 import {
   getClubByID,
   getCurrentUser,
   getMatchesByClub,
-  setMatchFormation,
   listClubs,
+  createFormation,
+  updateFormation,
 } from "@/core/service";
-
-// ========== Types (snake_case to match API) ==========
-interface Club {
-  id: number;
-  uuid: string;
-  name: string;
-  players?: Player[];
-  leagues?: any[];
-  created_at?: string;
-  updated_at?: string;
-  deleted_at?: string | null;
-}
-
-interface Player {
-  id: number;
-  uuid: string;
-  club_id: number;
-  name: string;
-  jersey_number: number;
-  position: string;
-  photo_url?: string | null;
-  date_of_birth: string;
-  nationality: string;
-  created_at?: string;
-  updated_at?: string;
-  deleted_at?: string | null;
-}
-
-interface Match {
-  id: number;
-  uuid: string;
-  home_club_id: number;
-  away_club_id: number;
-  date: string;
-  score_home?: number | null;
-  score_away?: number | null;
-  formations?: Formation[];
-  events?: any[];
-  home_club?: Club;
-  away_club?: Club;
-  created_at?: string;
-  updated_at?: string;
-  deleted_at?: string | null;
-}
-
-interface Formation {
-  id: number;
-  uuid: string;
-  match_id: number;
-  club_id: number;
-  formation: string;
-  lineup?: LineupPlayer[];
-  created_at?: string;
-  updated_at?: string;
-  deleted_at?: string | null;
-}
-
-interface LineupPlayer {
-  id: number;
-  uuid: string;
-  formation_id: number;
-  player_id: number;
-  name: string;
-  jersey_number: number;
-  position: string;
-  x: number;
-  y: number;
-  player?: Player;
-  created_at?: string;
-  updated_at?: string;
-  deleted_at?: string | null;
-}
+import {
+  Club,
+  Formation,
+  LineupPlayerInput,
+  Match,
+  Player,
+  SetFormationRequest,
+} from "@/types/service";
 
 interface LocalLineupPlayer {
   player_id: number;
@@ -137,6 +75,32 @@ interface User {
 }
 
 // ========== Utilities ==========
+function normalizeToSnakeCase(obj: any): any {
+  if (obj === null || obj === undefined) return obj;
+
+  if (Array.isArray(obj)) {
+    return obj.map((item) => normalizeToSnakeCase(item));
+  }
+
+  if (typeof obj === "object") {
+    const normalized: any = {};
+
+    for (const key in obj) {
+      // Convert PascalCase to snake_case properly
+      const snakeKey = key
+        .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2") // Handle consecutive capitals
+        .replace(/([a-z\d])([A-Z])/g, "$1_$2") // Handle normal camelCase
+        .toLowerCase();
+
+      normalized[snakeKey] = normalizeToSnakeCase(obj[key]);
+    }
+
+    return normalized;
+  }
+
+  return obj;
+}
+
 function getClubName(
   club: Club | undefined,
   clubId: number,
@@ -306,10 +270,171 @@ const FORMATION_POSITIONS: Record<string, { x: number; y: number }[]> = {
   ],
 };
 
+// Formation position labels
+const FORMATION_LABELS: Record<string, string[]> = {
+  "4-4-2": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+  ],
+  "4-3-3": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+    "FWD",
+  ],
+  "3-5-2": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+  ],
+  "4-2-3-1": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+  ],
+  "3-4-3": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+    "FWD",
+  ],
+  "5-3-2": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+    "FWD",
+  ],
+  "4-5-1": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+  ],
+  "4-1-4-1": [
+    "GK",
+    "DEF",
+    "DEF",
+    "DEF",
+    "DEF",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "MID",
+    "FWD",
+  ],
+};
+
+// Helper to get best players for each position type
+function getBestPlayersForPosition(
+  players: Player[],
+  positionType: string,
+): Player[] {
+  const positionMap: Record<string, string[]> = {
+    GK: ["Goalkeeper", "GK"],
+    DEF: ["Defender", "Defence", "DEF"],
+    MID: ["Midfielder", "Midfield", "MID"],
+    FWD: ["Forward", "Striker", "FWD", "Attacker"],
+  };
+
+  const validPositions = positionMap[positionType] || [];
+
+  return players.filter((p) =>
+    validPositions.some((vp) =>
+      p.position.toLowerCase().includes(vp.toLowerCase()),
+    ),
+  );
+}
+
+// Auto-assign best players to formation
+function autoAssignLineup(
+  formation: string,
+  players: Player[],
+): LocalLineupPlayer[] {
+  const positions = FORMATION_POSITIONS[formation] || [];
+  const labels = FORMATION_LABELS[formation] || [];
+  const lineup: LocalLineupPlayer[] = [];
+  const usedPlayerIds = new Set<number>();
+
+  positions.forEach((pos, idx) => {
+    const positionType = labels[idx];
+    const availablePlayers = getBestPlayersForPosition(
+      players,
+      positionType,
+    ).filter((p) => !usedPlayerIds.has(p.id));
+
+    if (availablePlayers.length > 0) {
+      const player = availablePlayers[0]; // Pick first available
+      lineup.push({
+        player_id: player.id,
+        position: player.position,
+        grid_x: pos.x,
+        grid_y: pos.y,
+        player: player,
+      });
+      usedPlayerIds.add(player.id);
+    }
+  });
+
+  return lineup;
+}
+
 // ========== Component ==========
 export default function MatchesPage() {
   const params = useParams();
-  const { toast } = useToast();
 
   const [club, setClub] = useState<Club | null>(null);
   const [players, setPlayers] = useState<Player[]>([]);
@@ -324,7 +449,11 @@ export default function MatchesPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const [showFormationDialog, setShowFormationDialog] = useState(false);
+  const [viewFormationDialog, setViewFormationDialog] = useState(false);
   const [selectedMatch, setSelectedMatch] = useState<Match | null>(null);
+  const [viewingFormation, setViewingFormation] = useState<Formation | null>(
+    null,
+  );
   const [editingFormation, setEditingFormation] = useState<Formation | null>(
     null,
   );
@@ -365,31 +494,35 @@ export default function MatchesPage() {
     try {
       // Load current user
       const currentUser: any = await getCurrentUser();
-      setUser(currentUser);
+      const normalizedUser = normalizeToSnakeCase(currentUser);
+      setUser(normalizedUser);
 
-      if (!currentUser.club_id) {
+      if (!normalizedUser.club_id) {
         throw new Error("User is not associated with a club");
       }
 
-      setClubId(currentUser.club_id);
+      setClubId(normalizedUser.club_id);
 
       // Load club and players
-      const clubRes: any = await getClubByID(currentUser.club_id);
-      const clubObj: Club = clubRes?.data ?? clubRes;
+      const clubRes: any = await getClubByID(normalizedUser.club_id);
+      const rawClubData = clubRes?.data ?? clubRes;
+      const clubObj: Club = normalizeToSnakeCase(rawClubData.club);
 
       if (!clubObj) {
         throw new Error("Failed to load club data");
       }
 
       setClub(clubObj);
-      setPlayers(
-        Array.isArray((clubObj as any).players) ? (clubObj as any).players : [],
-      );
+      setPlayers(Array.isArray(clubObj.players) ? clubObj.players : []);
+
+      console.log("Loaded club:", clubObj);
+      console.log("Loaded players:", clubObj.players);
 
       // Load all clubs for name resolution
       try {
         const allClubsData: any = await listClubs();
-        setClubs(Array.isArray(allClubsData) ? allClubsData : []);
+        const normalizedClubs = normalizeToSnakeCase(allClubsData);
+        setClubs(Array.isArray(normalizedClubs) ? normalizedClubs : []);
       } catch (clubsError) {
         console.warn("Failed to load clubs list:", clubsError);
         setClubs([]);
@@ -397,11 +530,11 @@ export default function MatchesPage() {
 
       // Load matches for this club
       try {
-        const matchesRes: any = await getMatchesByClub(currentUser.club_id);
+        const matchesRes: any = await getMatchesByClub(normalizedUser.club_id);
         console.log("Matches response:", matchesRes);
 
         // Handle different response structures
-        let matchesData: Match[] = [];
+        let matchesData: any[] = [];
         if (matchesRes?.matches) {
           matchesData = matchesRes.matches;
         } else if (matchesRes?.data?.matches) {
@@ -412,22 +545,34 @@ export default function MatchesPage() {
           matchesData = matchesRes;
         }
 
-        console.log("Processed matches:", matchesData);
-        setMatches(matchesData);
+        const normalizedMatches = normalizeToSnakeCase(matchesData);
+        console.log("Processed matches:", normalizedMatches);
+        setMatches(normalizedMatches);
       } catch (matchError) {
         console.warn("Failed to load matches, using empty array:", matchError);
         setMatches([]);
       }
     } catch (e: any) {
       console.error(e);
-      toast({
-        title: "Load failed",
+      toast.error("Load failed", {
         description: e?.message || "Failed to load data",
-        variant: "destructive",
       });
     } finally {
       setLoading(false);
     }
+  };
+
+  const viewFormation = (match: Match) => {
+    const formation = match.formations?.find((f) => f.club_id === clubId);
+
+    if (!formation) {
+      toast.error("No formation found for this match");
+      return;
+    }
+
+    setSelectedMatch(match);
+    setViewingFormation(formation);
+    setViewFormationDialog(true);
   };
 
   const openFormationBuilder = (match: Match) => {
@@ -457,7 +602,9 @@ export default function MatchesPage() {
     } else {
       setEditingFormation(null);
       setSelectedFormationType("4-4-2");
-      setLineup([]);
+      // Auto-assign best players for default formation
+      const autoLineup = autoAssignLineup("4-4-2", players);
+      setLineup(autoLineup);
     }
 
     setShowFormationDialog(true);
@@ -485,10 +632,8 @@ export default function MatchesPage() {
       (lp) => lp.player_id === playerId,
     );
     if (existingIndex >= 0) {
-      toast({
-        title: "Player already selected",
+      toast.error("Player already selected", {
         description: "This player is already in the lineup",
-        variant: "destructive",
       });
       return;
     }
@@ -497,10 +642,8 @@ export default function MatchesPage() {
     const player = players.find((p) => p.id === playerId);
 
     if (!player) {
-      toast({
-        title: "Player not found",
+      toast.error("Player not found", {
         description: "Unable to find player information",
-        variant: "destructive",
       });
       return;
     }
@@ -526,48 +669,49 @@ export default function MatchesPage() {
     if (!selectedMatch || !clubId) return;
 
     if (lineup.length !== 11) {
-      toast({
-        title: "Incomplete lineup",
+      toast.error("Incomplete lineup", {
         description: "Please select all 11 players",
-        variant: "destructive",
       });
       return;
     }
 
     setSaving(true);
     try {
-      // Prepare lineup data in the format expected by API
-      const lineupData = lineup.map((lp) => ({
-        PlayerID: lp.player_id,
-        Name: lp.player?.name || "",
-        JerseyNumber: lp.player?.jersey_number || 0,
-        Position: lp.position,
-        X: lp.grid_x,
-        Y: lp.grid_y,
+      // Prepare lineup data
+      const lineupData: LineupPlayerInput[] = lineup.map((lp) => ({
+        player_id: lp.player_id,
+        name: lp.player?.name || "",
+        jersey_number: lp.player?.jersey_number || 0,
+        position: lp.position,
+        x: lp.grid_x,
+        y: lp.grid_y,
       }));
 
-      const payload: any = {
-        MatchID: selectedMatch.id,
-        ClubID: clubId,
-        Formation: selectedFormationType,
-        Lineup: lineupData,
-      };
-
-      await setMatchFormation(payload);
-
-      toast({
-        title: "Success",
-        description: "Formation saved successfully",
-      });
+      if (editingFormation) {
+        // Update existing formation
+        await updateFormation(editingFormation.id, {
+          formation: selectedFormationType,
+          lineup: lineupData,
+        });
+        toast.success("Formation updated successfully");
+      } else {
+        // Create new formation
+        const payload: SetFormationRequest = {
+          match_id: selectedMatch.id,
+          club_id: clubId,
+          formation: selectedFormationType,
+          lineup: lineupData,
+        };
+        await createFormation(payload);
+        toast.success("Formation created successfully");
+      }
 
       setShowFormationDialog(false);
       await loadData();
     } catch (e: any) {
       console.error(e);
-      toast({
-        title: "Save failed",
+      toast.error("Save failed", {
         description: e?.message || "Failed to save formation",
-        variant: "destructive",
       });
     } finally {
       setSaving(false);
@@ -749,27 +893,40 @@ export default function MatchesPage() {
                         </div>
                       </div>
 
-                      {/* Action Button */}
-                      {match.score_home === null &&
+                      {/* Action Buttons */}
+                      {hasFormation ? (
+                        <div className="flex gap-2">
+                          <Button
+                            className="flex-1"
+                            variant="outline"
+                            onClick={() => viewFormation(match)}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            View Formation
+                          </Button>
+                          {match.score_home === null &&
+                            match.score_away === null && (
+                              <Button
+                                className="flex-1"
+                                onClick={() => openFormationBuilder(match)}
+                              >
+                                <Edit className="w-4 h-4 mr-2" />
+                                Edit
+                              </Button>
+                            )}
+                        </div>
+                      ) : (
+                        match.score_home === null &&
                         match.score_away === null && (
                           <Button
                             className="w-full"
-                            variant={hasFormation ? "outline" : "default"}
                             onClick={() => openFormationBuilder(match)}
                           >
-                            {hasFormation ? (
-                              <>
-                                <Edit className="w-4 h-4 mr-2" />
-                                Edit Formation
-                              </>
-                            ) : (
-                              <>
-                                <Users className="w-4 h-4 mr-2" />
-                                Set Formation
-                              </>
-                            )}
+                            <Users className="w-4 h-4 mr-2" />
+                            Set Formation
                           </Button>
-                        )}
+                        )
+                      )}
                     </Card>
                   );
                 })}
@@ -847,26 +1004,39 @@ export default function MatchesPage() {
                             {formatMatchTime(match.date)}
                           </div>
                         </div>
-                        {match.score_home === null &&
+                        {hasFormation ? (
+                          <div className="flex gap-2">
+                            <Button
+                              className="flex-1"
+                              variant="outline"
+                              onClick={() => viewFormation(match)}
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              View
+                            </Button>
+                            {match.score_home === null &&
+                              match.score_away === null && (
+                                <Button
+                                  className="flex-1"
+                                  onClick={() => openFormationBuilder(match)}
+                                >
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Edit
+                                </Button>
+                              )}
+                          </div>
+                        ) : (
+                          match.score_home === null &&
                           match.score_away === null && (
                             <Button
                               className="w-full"
-                              variant={hasFormation ? "outline" : "default"}
                               onClick={() => openFormationBuilder(match)}
                             >
-                              {hasFormation ? (
-                                <>
-                                  <Edit className="w-4 h-4 mr-2" />
-                                  Edit Formation
-                                </>
-                              ) : (
-                                <>
-                                  <Users className="w-4 h-4 mr-2" />
-                                  Set Formation
-                                </>
-                              )}
+                              <Users className="w-4 h-4 mr-2" />
+                              Set Formation
                             </Button>
-                          )}
+                          )
+                        )}
                       </Card>
                     );
                   })}
@@ -887,6 +1057,7 @@ export default function MatchesPage() {
                   .filter((m) => m.away_club_id === clubId)
                   .map((match) => {
                     const status = getMatchStatus(match);
+                    console.log("Match formations:", match);
                     const hasFormation = match.formations?.some(
                       (f) => f.club_id === clubId,
                     );
@@ -944,26 +1115,39 @@ export default function MatchesPage() {
                             {formatMatchTime(match.date)}
                           </div>
                         </div>
-                        {match.score_home === null &&
+                        {hasFormation ? (
+                          <div className="flex gap-2">
+                            <Button
+                              className="flex-1"
+                              variant="outline"
+                              onClick={() => viewFormation(match)}
+                            >
+                              <Eye className="w-4 h-4 mr-2" />
+                              View
+                            </Button>
+                            {match.score_home === null &&
+                              match.score_away === null && (
+                                <Button
+                                  className="flex-1"
+                                  onClick={() => openFormationBuilder(match)}
+                                >
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Edit
+                                </Button>
+                              )}
+                          </div>
+                        ) : (
+                          match.score_home === null &&
                           match.score_away === null && (
                             <Button
                               className="w-full"
-                              variant={hasFormation ? "outline" : "default"}
                               onClick={() => openFormationBuilder(match)}
                             >
-                              {hasFormation ? (
-                                <>
-                                  <Edit className="w-4 h-4 mr-2" />
-                                  Edit Formation
-                                </>
-                              ) : (
-                                <>
-                                  <Users className="w-4 h-4 mr-2" />
-                                  Set Formation
-                                </>
-                              )}
+                              <Users className="w-4 h-4 mr-2" />
+                              Set Formation
                             </Button>
-                          )}
+                          )
+                        )}
                       </Card>
                     );
                   })}
@@ -971,6 +1155,126 @@ export default function MatchesPage() {
             )}
           </TabsContent>
         </Tabs>
+
+        {/* View Formation Dialog */}
+        <Dialog
+          open={viewFormationDialog}
+          onOpenChange={setViewFormationDialog}
+        >
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Formation Details</DialogTitle>
+              <DialogDescription>
+                {viewingFormation &&
+                  selectedMatch &&
+                  `${getClubName(selectedMatch.home_club, selectedMatch.home_club_id, clubs)} vs ${getClubName(selectedMatch.away_club, selectedMatch.away_club_id, clubs)}`}
+              </DialogDescription>
+            </DialogHeader>
+
+            {viewingFormation && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-sm font-medium text-muted-foreground">
+                      Formation Type
+                    </div>
+                    <div className="text-2xl font-bold">
+                      {viewingFormation.formation}
+                    </div>
+                  </div>
+                  <Badge variant="outline" className="text-green-600">
+                    {viewingFormation.lineup?.length || 0} Players
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Visual Field */}
+                  <Card className="p-4">
+                    <div className="text-sm font-medium mb-4">
+                      Formation Preview
+                    </div>
+                    <div
+                      className="relative bg-gradient-to-b from-green-600 to-green-700 rounded-lg overflow-hidden"
+                      style={{ paddingBottom: "120%" }}
+                    >
+                      {/* Field lines */}
+                      <div className="absolute inset-0">
+                        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-12 border-2 border-white/30" />
+                        <div className="absolute top-1/2 left-0 right-0 border-t-2 border-white/30" />
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 h-24 rounded-full border-2 border-white/30" />
+                      </div>
+
+                      {/* Player positions */}
+                      {viewingFormation.lineup?.map((lp) => (
+                        <div
+                          key={lp.id}
+                          className="absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2"
+                          style={{
+                            left: `${lp.x}%`,
+                            top: `${lp.y}%`,
+                          }}
+                        >
+                          <div className="w-full h-full rounded-full flex items-center justify-center text-xs font-bold bg-blue-500 text-white">
+                            {lp.jersey_number}
+                          </div>
+                          <div className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-[10px] text-white bg-black/50 px-1 rounded whitespace-nowrap">
+                            {lp.name?.split(" ").pop()?.slice(0, 8)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+
+                  {/* Player List */}
+                  <Card className="p-4">
+                    <div className="text-sm font-medium mb-4">
+                      Starting Lineup
+                    </div>
+                    <div className="space-y-2 max-h-[600px] overflow-y-auto">
+                      {viewingFormation.lineup?.map((lp, idx) => (
+                        <div
+                          key={lp.id}
+                          className="flex items-center gap-3 p-3 bg-muted rounded-lg"
+                        >
+                          <div className="w-10 h-10 rounded-full bg-blue-500 text-white flex items-center justify-center font-bold">
+                            {lp.jersey_number}
+                          </div>
+                          <div className="flex-1">
+                            <div className="font-semibold">{lp.name}</div>
+                            <div className="text-sm text-muted-foreground">
+                              {lp.position}
+                            </div>
+                          </div>
+                          <Badge variant="outline">{idx + 1}</Badge>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                </div>
+              </div>
+            )}
+
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setViewFormationDialog(false)}
+              >
+                Close
+              </Button>
+              {viewingFormation && selectedMatch?.score_home === null && (
+                <Button
+                  onClick={() => {
+                    setViewFormationDialog(false);
+                    openFormationBuilder(selectedMatch);
+                  }}
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Edit Formation
+                </Button>
+              )}
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         {/* Formation Builder Dialog */}
         <Dialog
@@ -998,7 +1302,9 @@ export default function MatchesPage() {
                   value={selectedFormationType}
                   onValueChange={(val) => {
                     setSelectedFormationType(val);
-                    setLineup([]); // Clear lineup when changing formation
+                    // Auto-assign players for new formation
+                    const autoLineup = autoAssignLineup(val, players);
+                    setLineup(autoLineup);
                   }}
                 >
                   <SelectTrigger>
@@ -1087,19 +1393,8 @@ export default function MatchesPage() {
                         );
 
                         const positionLabel =
-                          [
-                            "GK",
-                            "DEF",
-                            "DEF",
-                            "DEF",
-                            "DEF",
-                            "MID",
-                            "MID",
-                            "MID",
-                            "MID",
-                            "FWD",
-                            "FWD",
-                          ][idx] || "POS";
+                          FORMATION_LABELS[selectedFormationType]?.[idx] ||
+                          "POS";
 
                         return (
                           <div

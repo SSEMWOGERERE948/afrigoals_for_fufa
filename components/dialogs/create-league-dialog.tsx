@@ -31,9 +31,9 @@ export function CreateLeagueDialog({
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<CreateLeagueRequest>({
-    Name: "",
-    Country: "",
-    Description: "",
+    name: "",
+    country: "",
+    description: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,9 +50,9 @@ export function CreateLeagueDialog({
         });
         onSuccess();
         setFormData({
-          Name: "",
-          Country: "",
-          Description: "",
+          name: "",
+          country: "",
+          description: "",
         });
       }
     } catch (error: any) {
@@ -93,9 +93,9 @@ export function CreateLeagueDialog({
             <Label htmlFor="Name">League Name *</Label>
             <Input
               id="Name"
-              name="Name"
+              name="name"
               placeholder="e.g., Nigerian Premier League"
-              value={formData.Name}
+              value={formData.name}
               onChange={handleChange}
               required
             />
@@ -105,9 +105,9 @@ export function CreateLeagueDialog({
             <Label htmlFor="Country">Country *</Label>
             <Input
               id="Country"
-              name="Country"
+              name="country"
               placeholder="e.g., Nigeria"
-              value={formData.Country}
+              value={formData.country}
               onChange={handleChange}
               required
             />
@@ -117,9 +117,9 @@ export function CreateLeagueDialog({
             <Label htmlFor="Description">Description *</Label>
             <Textarea
               id="Description"
-              name="Description"
+              name="description"
               placeholder="Brief description of the league..."
-              value={formData.Description}
+              value={formData.description}
               onChange={handleChange}
               required
               rows={4}

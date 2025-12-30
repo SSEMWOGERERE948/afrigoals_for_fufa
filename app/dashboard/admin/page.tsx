@@ -359,7 +359,7 @@ export default function AdminDashboard() {
                 {recentLeagues.length > 0 ? (
                   recentLeagues.map((league) => (
                     <div
-                      key={league.ID}
+                      key={league.id}
                       className="flex items-center justify-between p-3 bg-muted/40 rounded-lg hover:bg-muted/60 transition-colors"
                     >
                       <div className="flex items-center gap-3">
@@ -368,11 +368,11 @@ export default function AdminDashboard() {
                         </div>
                         <div>
                           <div className="font-medium text-sm">
-                            {league.Name}
+                            {league.name}
                           </div>
                           <div className="text-xs text-muted-foreground flex items-center gap-1">
                             <Globe className="w-3 h-3" />
-                            {league.Country}
+                            {league.country}
                           </div>
                         </div>
                       </div>

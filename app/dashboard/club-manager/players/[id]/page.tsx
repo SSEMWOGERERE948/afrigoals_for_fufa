@@ -161,16 +161,16 @@ export default function PlayersPage() {
     if (q) {
       out = out.filter((p) => {
         return (
-          p.Name.toLowerCase().includes(q) ||
-          (p.Position || "").toLowerCase().includes(q) ||
-          (p.Nationality || "").toLowerCase().includes(q) ||
-          String(p.JerseyNumber || "").includes(q)
+          p.name.toLowerCase().includes(q) ||
+          (p.position || "").toLowerCase().includes(q) ||
+          (p.nationality || "").toLowerCase().includes(q) ||
+          String(p.jersey_number || "").includes(q)
         );
       });
     }
 
     if (positionFilter !== "all") {
-      out = out.filter((p) => p.Position === positionFilter);
+      out = out.filter((p) => p.position === positionFilter);
     }
 
     setFilteredPlayers(out);
@@ -222,12 +222,12 @@ export default function PlayersPage() {
   };
 
   const onDelete = async (p: Player) => {
-    const ok = window.confirm(`Delete player "${p.Name}"?`);
+    const ok = window.confirm(`Delete player "${p.name}"?`);
     if (!ok) return;
 
-    setBusyId(p.ID);
+    setBusyId(p.id);
     try {
-      await deletePlayer(p.ID);
+      await deletePlayer(p.id);
       toast({ title: "Deleted", description: "Player removed successfully" });
       setShowProfile(false);
       setShowEdit(false);
@@ -338,7 +338,7 @@ export default function PlayersPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredPlayers.map((p) => (
               <Card
-                key={p.UUID || String(p.ID)}
+                key={p.uuid || String(p.id)}
                 className="p-6 hover:shadow-md transition-shadow cursor-pointer"
                 onClick={() => {
                   setSelectedPlayer(p);
@@ -349,13 +349,13 @@ export default function PlayersPage() {
                   <div className="flex items-center gap-4">
                     {/* Jersey number */}
                     <div className="w-14 h-14 rounded-full bg-primary/90 text-primary-foreground flex items-center justify-center text-xl font-bold">
-                      {p.JerseyNumber || "—"}
+                      {p.jersey_number || "—"}
                     </div>
 
                     <div>
-                      <div className="text-lg font-semibold">{p.Name}</div>
-                      <Badge className={getPositionColor(p.Position)}>
-                        {p.Position || "Unknown"}
+                      <div className="text-lg font-semibold">{p.name}</div>
+                      <Badge className={getPositionColor(p.position)}>
+                        {p.position || "Unknown"}
                       </Badge>
                     </div>
                   </div>
@@ -370,7 +370,7 @@ export default function PlayersPage() {
                             e.preventDefault();
                             e.stopPropagation();
                           }}
-                          disabled={busyId === p.ID}
+                          disabled={busyId === p.id}
                         >
                           <MoreVertical className="w-4 h-4" />
                         </Button>
@@ -405,13 +405,13 @@ export default function PlayersPage() {
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Nationality</span>
                     <span className="font-medium">
-                      {p.Nationality || "N/A"}
+                      {p.nationality || "N/A"}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">DOB</span>
                     <span className="font-medium">
-                      {formatDOB(p.DateOfBirth)}
+                      {formatDOB(p.date_of_birth)}
                     </span>
                   </div>
 
@@ -419,18 +419,18 @@ export default function PlayersPage() {
                   <div className="pt-2 grid grid-cols-3 gap-2 text-xs">
                     <div className="rounded-lg bg-muted p-2 text-center">
                       <div className="text-muted-foreground">Goals</div>
-                      <div className="font-semibold">{p.Stats?.Goals ?? 0}</div>
+                      <div className="font-semibold">{p.stats?.goals ?? 0}</div>
                     </div>
                     <div className="rounded-lg bg-muted p-2 text-center">
                       <div className="text-muted-foreground">Assists</div>
                       <div className="font-semibold">
-                        {p.Stats?.Assists ?? 0}
+                        {p.stats?.assists ?? 0}
                       </div>
                     </div>
                     <div className="rounded-lg bg-muted p-2 text-center">
                       <div className="text-muted-foreground">Matches</div>
                       <div className="font-semibold">
-                        {p.Stats?.Matches ?? 0}
+                        {p.stats?.matches ?? 0}
                       </div>
                     </div>
                   </div>
@@ -462,7 +462,7 @@ export default function PlayersPage() {
             setShowEdit(true);
           }}
           onDelete={(p) => void onDelete(p)}
-          deleting={busyId !== null && busyId === selectedPlayer?.ID}
+          deleting={busyId !== null && busyId === selectedPlayer?.id}
         />
 
         {canManage && (

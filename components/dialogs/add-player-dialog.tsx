@@ -31,13 +31,13 @@ interface AddPlayerDialogProps {
   onSuccess: () => void;
 }
 
-const initialForm: Omit<CreatePlayerRequest, "ClubID"> = {
-  Name: "",
-  JerseyNumber: 0,
-  Position: "",
-  DateOfBirth: "",
-  Nationality: "",
-  PhotoURL: "",
+const initialForm: Omit<CreatePlayerRequest, "club_id"> = {
+  name: "",
+  jersey_number: 0,
+  position: "",
+  date_of_birth: "",
+  nationality: "",
+  photo_url: "",
 };
 
 function getClubIdFromLocalStorage(): number | null {
@@ -130,13 +130,13 @@ export default function AddPlayerDialog({
 
       // Build payload
       const payload = {
-        ClubID: clubId,
-        Name: formData.Name,
-        JerseyNumber: Number(formData.JerseyNumber),
-        Position: formData.Position,
-        DateOfBirth: formData.DateOfBirth,
-        Nationality: formData.Nationality,
-        PhotoURL: formData.PhotoURL || "",
+        club_id: clubId,
+        name: formData.name,
+        jersey_number: Number(formData.jersey_number),
+        position: formData.position,
+        date_of_birth: formData.date_of_birth,
+        nationality: formData.nationality,
+        photo_url: formData.photo_url || "",
       };
 
       console.log("Payload to send:", payload);
@@ -157,7 +157,7 @@ export default function AddPlayerDialog({
 
         toast({
           title: "Success",
-          description: `Player ${formData.Name} added successfully!`,
+          description: `Player ${formData.name} added successfully!`,
         });
 
         // Reset form
@@ -244,7 +244,7 @@ export default function AddPlayerDialog({
               id="Name"
               name="Name"
               placeholder="e.g., Mohamed Salah"
-              value={formData.Name}
+              value={formData.name}
               onChange={handleChange}
               required
               disabled={loading}
@@ -262,7 +262,7 @@ export default function AddPlayerDialog({
                 max="99"
                 placeholder="e.g., 10"
                 value={
-                  formData.JerseyNumber ? String(formData.JerseyNumber) : ""
+                  formData.jersey_number ? String(formData.jersey_number) : ""
                 }
                 onChange={handleChange}
                 required
@@ -273,9 +273,9 @@ export default function AddPlayerDialog({
             <div className="space-y-2">
               <Label htmlFor="Position">Position *</Label>
               <Select
-                value={formData.Position}
+                value={formData.position}
                 onValueChange={(value) =>
-                  setFormData((prev) => ({ ...prev, Position: value }))
+                  setFormData((prev) => ({ ...prev, position: value }))
                 }
                 disabled={loading}
                 required
@@ -300,7 +300,7 @@ export default function AddPlayerDialog({
               id="DateOfBirth"
               name="DateOfBirth"
               type="date"
-              value={formData.DateOfBirth}
+              value={formData.date_of_birth}
               onChange={handleChange}
               required
               disabled={loading}
@@ -314,7 +314,7 @@ export default function AddPlayerDialog({
               id="Nationality"
               name="Nationality"
               placeholder="e.g., Egypt"
-              value={formData.Nationality}
+              value={formData.nationality}
               onChange={handleChange}
               required
               disabled={loading}
@@ -328,7 +328,7 @@ export default function AddPlayerDialog({
               name="PhotoURL"
               type="url"
               placeholder="https://example.com/photo.jpg"
-              value={formData.PhotoURL || ""}
+              value={formData.photo_url || ""}
               onChange={handleChange}
               disabled={loading}
             />

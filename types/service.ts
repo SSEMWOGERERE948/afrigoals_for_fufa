@@ -3,37 +3,37 @@ export type UserRole = "afrigoals_admin" | "league" | "club_manager";
 
 export interface User {
   id: number;
-  UUID: string;
+  uuid: string;
   email: string;
   role: UserRole;
   club_id?: number | null;
   club?: Club | null;
   league_id: number;
   league?: League;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateUserRequest {
-  Email: string;
-  Password: string;
+  email: string;
+  password: string;
   role: UserRole;
-  ClubID?: number | null;
-  LeagueID: number;
+  club_id?: number | null;
+  league_id: number;
 }
 
 export interface UpdateUserRequest {
-  Email?: string;
-  Password?: string;
+  email?: string;
+  password?: string;
   role?: UserRole;
-  ClubID?: number | null;
-  LeagueID?: number;
+  club_id?: number | null;
+  league_id?: number;
 }
 
 export interface LoginRequest {
-  Email: string;
-  Password: string;
+  email: string;
+  password: string;
 }
 
 export interface LoginResponse {
@@ -61,28 +61,28 @@ export interface AuthResponse {
 
 // League Types
 export interface League {
-  ID: number;
-  UUID: string;
-  Name: string;
-  Country: string;
-  Description: string;
-  Clubs?: Club[];
-  Users?: User[];
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  name: string;
+  country: string;
+  description: string;
+  clubs?: Club[];
+  users?: User[];
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateLeagueRequest {
-  Name: string;
-  Country: string;
-  Description: string;
+  name: string;
+  country: string;
+  description: string;
 }
 
 export interface UpdateLeagueRequest {
-  Name?: string;
-  Country?: string;
-  Description?: string;
+  name?: string;
+  country?: string;
+  description?: string;
 }
 
 export interface LeagueStatistics {
@@ -92,285 +92,288 @@ export interface LeagueStatistics {
   player_count: number;
   club_count: number;
   user_count: number;
-  country: number;
+  country: string;
 }
 
 // Club Types
 export interface Club {
   id: number;
-  UUID: string;
+  uuid: string;
   name: string;
   players?: Player[];
   leagues?: League[];
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateClubRequest {
-  Name: string;
+  name: string;
 }
 
 export interface UpdateClubRequest {
-  Name?: string;
+  name?: string;
 }
 
 export interface ClubStatistics {
-  TotalPlayers: number;
-  TotalMatches: number;
-  TotalWins: number;
-  TotalLosses: number;
-  TotalDraws: number;
-  GoalsScored: number;
-  GoalsConceded: number;
+  total_players: number;
+  total_matches: number;
+  total_wins: number;
+  total_losses: number;
+  total_draws: number;
+  goals_scored: number;
+  goals_conceded: number;
 }
 
 export interface AssignPlayerRequest {
-  PlayerID: number;
-  ClubID: number;
+  player_id: number;
+  club_id: number;
 }
 
 export interface CreateAndAssignPlayerRequest {
-  ClubID: number;
-  Name: string;
-  JerseyNumber: number;
-  Position: string;
-  DateOfBirth: string;
-  Nationality: string;
-  PhotoURL?: string;
+  club_id: number;
+  name: string;
+  jersey_number: number;
+  position: string;
+  date_of_birth: string;
+  nationality: string;
+  photo_url?: string;
 }
 
 // Player Types
 export interface Player {
-  ID: number;
-  UUID: string;
-  ClubID: number;
-  Club?: Club;
-  Name: string;
-  JerseyNumber: number;
-  Position: string;
-  PhotoURL?: string | null;
-  DateOfBirth: string;
-  Nationality: string;
-  Stats?: PlayerStats;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  club_id: number;
+  club?: Club;
+  name: string;
+  jersey_number: number;
+  position: string;
+  photo_url?: string | null;
+  date_of_birth: string;
+  nationality: string;
+  stats?: PlayerStats;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreatePlayerRequest {
-  ClubID: number;
-  Name: string;
-  JerseyNumber: number;
-  Position: string;
-  DateOfBirth: string;
-  Nationality: string;
-  PhotoURL?: string;
+  club_id: number;
+  name: string;
+  jersey_number: number;
+  position: string;
+  date_of_birth: string;
+  nationality: string;
+  photo_url?: string;
 }
 
 export interface UpdatePlayerRequest {
-  ClubID?: number;
-  Name?: string;
-  JerseyNumber?: number;
-  Position?: string;
-  DateOfBirth?: string;
-  Nationality?: string;
-  PhotoURL?: string;
+  club_id?: number;
+  name?: string;
+  jersey_number?: number;
+  position?: string;
+  date_of_birth?: string;
+  nationality?: string;
+  photo_url?: string;
 }
 
 export interface TransferPlayerRequest {
-  PlayerID: number;
-  FromClubID: number;
-  ToClubID: number;
+  player_id: number;
+  from_club_id: number;
+  to_club_id: number;
 }
 
 // Player Stats Types
 export interface PlayerStats {
-  ID: number;
-  UUID: string;
-  PlayerID: number;
-  Goals: number;
-  Assists: number;
-  Matches: number;
-  Minutes: number;
-  YellowCards: number;
-  RedCards: number;
-  Shots: number;
-  Passes: number;
-  Tackles: number;
-  Saves?: number | null;
-  CleanSheets?: number | null;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  player_id: number;
+  goals: number;
+  assists: number;
+  matches: number;
+  minutes: number;
+  yellow_cards: number;
+  red_cards: number;
+  shots: number;
+  passes: number;
+  tackles: number;
+  saves?: number | null;
+  clean_sheets?: number | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 // Match Types
 export interface Match {
-  ID: number;
-  UUID: string;
-  HomeClubID: number;
-  AwayClubID: number;
-  Date: string;
-  ScoreHome?: number | null;
-  ScoreAway?: number | null;
-  Formations?: Formation[];
-  Events?: MatchEvent[];
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  home_club_id: number;
+  away_club_id: number;
+  date: string;
+  score_home?: number | null;
+  score_away?: number | null;
+  formations?: Formation[];
+  events?: MatchEvent[];
+  home_club?: Club;
+  away_club?: Club;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateMatchRequest {
-  HomeClubID: number;
-  AwayClubID: number;
-  Date: string;
+  home_club_id: number;
+  away_club_id: number;
+  date: string;
 }
 
 export interface UpdateMatchRequest {
-  HomeClubID?: number;
-  AwayClubID?: number;
-  Date?: string;
-  ScoreHome?: number | null;
-  ScoreAway?: number | null;
+  home_club_id?: number;
+  away_club_id?: number;
+  date?: string;
+  score_home?: number | null;
+  score_away?: number | null;
 }
 
 export interface MatchSummary {
-  Match: Match;
-  HomeClub: Club;
-  AwayClub: Club;
-  Events: MatchEvent[];
-  Formations: Formation[];
+  match: Match;
+  home_club: Club;
+  away_club: Club;
+  events: MatchEvent[];
+  formations: Formation[];
 }
 
 // Formation Types
 export interface Formation {
-  ID: number;
-  UUID: string;
-  MatchID: number;
-  ClubID: number;
-  Formation: string;
-  Lineup?: LineupPlayer[];
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  match_id: number;
+  club_id: number;
+  formation: string;
+  lineup?: LineupPlayer[];
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface SetFormationRequest {
-  MatchID: number;
-  ClubID: number;
-  Formation: string;
-  Lineup: LineupPlayerInput[];
+  match_id: number;
+  club_id: number;
+  formation: string;
+  lineup: LineupPlayerInput[];
 }
 
 // Lineup Player Types
 export interface LineupPlayer {
-  ID: number;
-  UUID: string;
-  FormationID: number;
-  PlayerID: number;
-  Name: string;
-  JerseyNumber: number;
-  Position: string;
-  X: number;
-  Y: number;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  formation_id: number;
+  player_id: number;
+  name: string;
+  jersey_number: number;
+  position: string;
+  x: number;
+  y: number;
+  player?: Player;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface LineupPlayerInput {
-  PlayerID: number;
-  Name: string;
-  JerseyNumber: number;
-  Position: string;
-  X: number;
-  Y: number;
+  player_id: number;
+  name: string;
+  jersey_number: number;
+  position: string;
+  x: number;
+  y: number;
 }
 
 // Match Event Types
 export interface MatchEvent {
-  ID: number;
-  UUID: string;
-  MatchID: number;
-  Minute: number;
-  Type: string;
-  Team?: string | null;
-  Description: string;
-  Player?: string | null;
-  JerseyNumber?: number | null;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  match_id: number;
+  minute: number;
+  type: string;
+  team?: string | null;
+  description: string;
+  player?: string | null;
+  jersey_number?: number | null;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateMatchEventRequest {
-  MatchID: number;
-  Minute: number;
-  Type: string;
-  Team?: string;
-  Description: string;
-  Player?: string;
-  JerseyNumber?: number;
+  match_id: number;
+  minute: number;
+  type: string;
+  team?: string;
+  description: string;
+  player?: string;
+  jersey_number?: number;
 }
 
 export interface UpdateMatchEventRequest {
-  Minute?: number;
-  Type?: string;
-  Team?: string;
-  Description?: string;
-  Player?: string;
-  JerseyNumber?: number;
+  minute?: number;
+  type?: string;
+  team?: string;
+  description?: string;
+  player?: string;
+  jersey_number?: number;
 }
 
 // Article Types
 export interface Article {
-  ID: number;
-  UUID: string;
-  AuthorID: number;
-  AuthorName: string;
-  Title: string;
-  Slug: string;
-  Content: string;
-  Excerpt: string;
-  FeaturedImage: string;
-  Category: string;
-  Published: boolean;
-  PublishedAt?: string | null;
-  Tags?: ArticleTag[];
-  ReadTime: string;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  author_id: number;
+  author_name: string;
+  title: string;
+  slug: string;
+  content: string;
+  excerpt: string;
+  featured_image: string;
+  category: string;
+  published: boolean;
+  published_at?: string | null;
+  tags?: ArticleTag[];
+  read_time: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface ArticleTag {
-  ID: number;
-  UUID: string;
-  ArticleID: number;
-  Tag: string;
-  CreatedAt: string;
-  UpdatedAt: string;
-  DeletedAt?: string | null;
+  id: number;
+  uuid: string;
+  article_id: number;
+  tag: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at?: string | null;
 }
 
 export interface CreateArticleRequest {
-  Title: string;
-  Content: string;
-  Excerpt: string;
-  FeaturedImage: string;
-  Category: string;
-  Tags?: string[];
+  title: string;
+  content: string;
+  excerpt: string;
+  featured_image: string;
+  category: string;
+  tags?: string[];
 }
 
 export interface UpdateArticleRequest {
-  Title?: string;
-  Content?: string;
-  Excerpt?: string;
-  FeaturedImage?: string;
-  Category?: string;
-  Published?: boolean;
-  Tags?: string[];
+  title?: string;
+  content?: string;
+  excerpt?: string;
+  featured_image?: string;
+  category?: string;
+  published?: boolean;
+  tags?: string[];
 }
 
 // Generic API Response Types
@@ -393,7 +396,7 @@ export interface PaginatedResponse<T> {
     page: number;
     limit: number;
     total: number;
-    totalPages: number;
+    total_pages: number;
   };
 }
 
@@ -404,6 +407,6 @@ export interface AddClubToLeagueRequest {
 }
 
 export interface RemoveClubFromLeagueRequest {
-  ClubID: number;
-  LeagueID: number;
+  club_id: number;
+  league_id: number;
 }

@@ -15,8 +15,8 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState<LoginRequest>({
-    Email: "",
-    Password: "",
+    email: "",
+    password: "",
   });
 
   const router = useRouter();
@@ -145,7 +145,7 @@ export default function LoginPage() {
                       name="Email"
                       type="email"
                       placeholder="you@example.com"
-                      value={formData.Email}
+                      value={formData.email}
                       onChange={handleChange}
                       required
                       className="pl-10 bg-background/50 border-border focus:border-primary transition-colors"
@@ -173,7 +173,7 @@ export default function LoginPage() {
                       name="Password"
                       type="password"
                       placeholder="Enter your password"
-                      value={formData.Password}
+                      value={formData.password}
                       onChange={handleChange}
                       required
                       className="pl-10 bg-background/50 border-border focus:border-primary transition-colors"

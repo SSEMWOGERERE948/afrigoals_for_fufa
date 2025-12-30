@@ -166,7 +166,7 @@ export default function LeagueManagerClubsPage() {
                   <div>
                     <div className="text-lg font-semibold">{club.name}</div>
                     <div className="text-xs text-muted-foreground mt-1">
-                      UUID: {club.UUID || "—"}
+                      UUID: {club.uuid || "—"}
                     </div>
                   </div>
 

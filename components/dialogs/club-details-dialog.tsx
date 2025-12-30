@@ -155,25 +155,25 @@ export function ClubDetailsDialog({ open, clubId, onClose }: Props) {
                 <div className="divide-y">
                   {players.map((p) => (
                     <div
-                      key={p.UUID}
+                      key={p.uuid}
                       className="p-4 flex items-center justify-between"
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center font-bold">
-                          {p.JerseyNumber ?? 0}
+                          {p.jersey_number ?? 0}
                         </div>
                         <div>
-                          <div className="font-medium">{p.Name}</div>
+                          <div className="font-medium">{p.name}</div>
                           <div className="text-xs text-muted-foreground">
-                            {p.Position} • {p.Nationality}
+                            {p.position} • {p.nationality}
                           </div>
                         </div>
                       </div>
 
                       <div className="text-xs text-muted-foreground">
                         DOB:{" "}
-                        {p.DateOfBirth
-                          ? new Date(p.DateOfBirth).toISOString().slice(0, 10)
+                        {p.date_of_birth
+                          ? new Date(p.date_of_birth).toISOString().slice(0, 10)
                           : "—"}
                       </div>
                     </div>

@@ -145,8 +145,8 @@ export default function LeagueManagerDashboard() {
 
   const upcomingMatches = useMemo(() => {
     return matches
-      .filter((m) => new Date(m.Date) > new Date())
-      .sort((a, b) => new Date(a.Date).getTime() - new Date(b.Date).getTime())
+      .filter((m) => new Date(m.date) > new Date())
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, 5);
   }, [matches]);
 
@@ -154,10 +154,10 @@ export default function LeagueManagerDashboard() {
     return matches
       .filter(
         (m) =>
-          new Date(m.Date) <= new Date() &&
-          (m.ScoreHome !== null || m.ScoreAway !== null),
+          new Date(m.date) <= new Date() &&
+          (m.score_home !== null || m.score_away !== null),
       )
-      .sort((a, b) => new Date(b.Date).getTime() - new Date(a.Date).getTime())
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 5);
   }, [matches]);
 
@@ -343,15 +343,15 @@ export default function LeagueManagerDashboard() {
                 <div className="space-y-3">
                   {upcomingMatches.map((m) => (
                     <div
-                      key={m.ID}
+                      key={m.id}
                       className="p-3 rounded-lg border border-border hover:bg-muted/40 transition-colors"
                     >
                       <div className="flex justify-between text-sm">
                         <div className="font-medium">
-                          Home #{m.HomeClubID} vs Away #{m.AwayClubID}
+                          Home #{m.home_club_id} vs Away #{m.away_club_id}
                         </div>
                         <div className="text-muted-foreground">
-                          {new Date(m.Date).toLocaleString()}
+                          {new Date(m.date).toLocaleString()}
                         </div>
                       </div>
                     </div>
@@ -381,16 +381,16 @@ export default function LeagueManagerDashboard() {
               <div className="space-y-3">
                 {recentMatches.map((m) => (
                   <div
-                    key={m.ID}
+                    key={m.id}
                     className="p-3 rounded-lg border border-border"
                   >
                     <div className="flex justify-between text-sm">
                       <div className="font-medium">
-                        Home #{m.HomeClubID} {m.ScoreHome ?? "-"} :{" "}
-                        {m.ScoreAway ?? "-"} Away #{m.AwayClubID}
+                        Home #{m.home_club_id} {m.score_home ?? "-"} :{" "}
+                        {m.score_away ?? "-"} Away #{m.away_club_id}
                       </div>
                       <div className="text-muted-foreground">
-                        {new Date(m.Date).toLocaleString()}
+                        {new Date(m.date).toLocaleString()}
                       </div>
                     </div>
                   </div>
