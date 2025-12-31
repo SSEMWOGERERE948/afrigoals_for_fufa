@@ -142,7 +142,6 @@ export default function AddPlayerDialog({
       console.log("Payload to send:", payload);
 
       // Make API call using the club-specific endpoint
-      // This endpoint is accessible to LeagueAdminOrAbove
       const response = await AxiosInstance.post<ApiResponse<Player>>(
         "/api/v1/clubs/create-player",
         payload,
@@ -207,7 +206,7 @@ export default function AddPlayerDialog({
     setFormData((prev) => ({
       ...prev,
       [name]:
-        name === "JerseyNumber" ? (value === "" ? 0 : Number(value)) : value,
+        name === "jersey_number" ? (value === "" ? 0 : Number(value)) : value,
     }));
   };
 
@@ -225,7 +224,7 @@ export default function AddPlayerDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleDialogChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <User className="w-5 h-5 text-primary" />
@@ -239,10 +238,10 @@ export default function AddPlayerDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4 mt-4">
           <div className="space-y-2">
-            <Label htmlFor="Name">Player Name *</Label>
+            <Label htmlFor="name">Player Name *</Label>
             <Input
-              id="Name"
-              name="Name"
+              id="name"
+              name="name"
               placeholder="e.g., Mohamed Salah"
               value={formData.name}
               onChange={handleChange}
@@ -253,17 +252,15 @@ export default function AddPlayerDialog({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="JerseyNumber">Jersey Number *</Label>
+              <Label htmlFor="jersey_number">Jersey Number *</Label>
               <Input
-                id="JerseyNumber"
-                name="JerseyNumber"
+                id="jersey_number"
+                name="jersey_number"
                 type="number"
                 min="1"
                 max="99"
                 placeholder="e.g., 10"
-                value={
-                  formData.jersey_number ? String(formData.jersey_number) : ""
-                }
+                value={formData.jersey_number || ""}
                 onChange={handleChange}
                 required
                 disabled={loading}
@@ -271,7 +268,7 @@ export default function AddPlayerDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="Position">Position *</Label>
+              <Label htmlFor="position">Position *</Label>
               <Select
                 value={formData.position}
                 onValueChange={(value) =>
@@ -280,7 +277,7 @@ export default function AddPlayerDialog({
                 disabled={loading}
                 required
               >
-                <SelectTrigger>
+                <SelectTrigger id="position">
                   <SelectValue placeholder="Select position" />
                 </SelectTrigger>
                 <SelectContent>
@@ -295,24 +292,24 @@ export default function AddPlayerDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="DateOfBirth">Date of Birth *</Label>
+            <Label htmlFor="date_of_birth">Date of Birth *</Label>
             <Input
-              id="DateOfBirth"
-              name="DateOfBirth"
+              id="date_of_birth"
+              name="date_of_birth"
               type="date"
               value={formData.date_of_birth}
               onChange={handleChange}
               required
               disabled={loading}
-              max={new Date().toISOString().split("T")[0]} // Prevent future dates
+              max={new Date().toISOString().split("T")[0]}
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="Nationality">Nationality *</Label>
+            <Label htmlFor="nationality">Nationality *</Label>
             <Input
-              id="Nationality"
-              name="Nationality"
+              id="nationality"
+              name="nationality"
               placeholder="e.g., Egypt"
               value={formData.nationality}
               onChange={handleChange}
@@ -322,10 +319,10 @@ export default function AddPlayerDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="PhotoURL">Photo URL (Optional)</Label>
+            <Label htmlFor="photo_url">Photo URL (Optional)</Label>
             <Input
-              id="PhotoURL"
-              name="PhotoURL"
+              id="photo_url"
+              name="photo_url"
               type="url"
               placeholder="https://example.com/photo.jpg"
               value={formData.photo_url || ""}

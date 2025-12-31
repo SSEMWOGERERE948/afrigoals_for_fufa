@@ -31,35 +31,62 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const response = await login(formData);
-      console.log("Login response:", response);
+      const res = await login(formData);
+      const payload = (res as any)?.data ?? res;
 
-      // ✅ CRITICAL: Save token and user to localStorage
-      if (response.token) {
-        localStorage.setItem("token", response.token);
-        console.log("Token saved to localStorage");
+      console.log("Login raw response:", res);
+      console.log("Login payload:", payload);
+
+      const token: string | undefined = payload?.token;
+      const user: User | undefined = payload?.user;
+
+      if (!token || !user) {
+        throw new Error(
+          "Login succeeded but token/user is missing. Check backend response shape.",
+        );
       }
 
-      if (response.user) {
-        localStorage.setItem("user", JSON.stringify(response.user));
-        console.log("User saved to localStorage:", response.user);
-      }
+      // ✅ Get role directly from user object
+      const rawRole = user.role;
 
-      const user: User = response.user;
+      console.log("Raw role from backend:", rawRole);
 
-      // Role-based routing
-      if (user.role === "afrigoals_admin") {
-        router.push("/dashboard/admin");
-      } else if (user.role === "league") {
-        router.push("/dashboard/league-manager");
-      } else if (user.role === "club_manager") {
-        router.push("/dashboard/club-manager");
+      // ✅ Normalize role (keep original format, just trim)
+      const role = String(rawRole).trim();
+
+      console.log("Normalized role:", role);
+
+      // Store in localStorage
+      localStorage.setItem("token", token);
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // ✅ Set cookie with EXACT role from backend (no toLowerCase!)
+      document.cookie = `role=${role}; path=/; max-age=86400; SameSite=Strict`;
+
+      console.log("Cookie set with role:", role);
+
+      // ✅ Route based on exact role
+      if (role === "afrigoals_admin") {
+        router.replace("/dashboard/admin");
+      } else if (role === "league" || role === "league_manager") {
+        router.replace("/dashboard/league-manager");
+      } else if (role === "club_manager") {
+        router.replace("/dashboard/club-manager");
       } else {
-        throw new Error("Unknown user role");
+        // Unknown role - redirect to login
+        console.error("Unknown role:", role);
+        throw new Error(`Unknown role: ${role}`);
       }
+
+      router.refresh();
     } catch (err: any) {
       console.error("Login error:", err);
-      setError(err.response?.data?.message || "Invalid email or password");
+      setError(err?.response?.data?.message || err?.message || "Login failed");
+
+      // Clear any partial auth data on error
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      document.cookie = "role=; path=/; max-age=0";
     } finally {
       setIsLoading(false);
     }
@@ -142,7 +169,7 @@ export default function LoginPage() {
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="Email"
-                      name="Email"
+                      name="email"
                       type="email"
                       placeholder="you@example.com"
                       value={formData.email}
@@ -170,7 +197,7 @@ export default function LoginPage() {
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
                     <Input
                       id="Password"
-                      name="Password"
+                      name="password"
                       type="password"
                       placeholder="Enter your password"
                       value={formData.password}

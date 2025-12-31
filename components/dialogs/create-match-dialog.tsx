@@ -18,7 +18,7 @@ type Props = {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  clubs: Club[]; // pass league clubs here so user can pick Home/Away
+  clubs: Club[];
 };
 
 function toRFC3339WithOffset(datetimeLocal: string, offset = "+03:00"): string {
@@ -46,7 +46,6 @@ async function createMatchApi(payload: {
 
   if (!res.ok) {
     const text = await res.text();
-    // your API seems to return {error:"..."} sometimes
     try {
       const j = JSON.parse(text);
       throw new Error(j?.error || j?.message || text);
@@ -69,22 +68,40 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
 
   useEffect(() => {
     if (!open) return;
-    // reset when opening
+    // Reset when opening and set a default date/time
     setHomeClubId("");
     setAwayClubId("");
-    setDateLocal("");
+
+    // ✅ Set default to tomorrow at noon
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    tomorrow.setHours(12, 0, 0, 0);
+    const formatted = tomorrow.toISOString().slice(0, 16); // "YYYY-MM-DDTHH:mm"
+    setDateLocal(formatted);
+
     setSubmitting(false);
   }, [open]);
 
   const canSubmit = useMemo(() => {
-    return (
+    const hasValidClubs =
       typeof homeClubId === "number" &&
       typeof awayClubId === "number" &&
       homeClubId > 0 &&
       awayClubId > 0 &&
-      homeClubId !== awayClubId &&
-      dateLocal.trim().length > 0
-    );
+      homeClubId !== awayClubId;
+
+    const hasValidDate = dateLocal.trim().length > 0;
+
+    console.log("Can submit check:", {
+      homeClubId,
+      awayClubId,
+      dateLocal,
+      hasValidClubs,
+      hasValidDate,
+      result: hasValidClubs && hasValidDate,
+    });
+
+    return hasValidClubs && hasValidDate;
   }, [homeClubId, awayClubId, dateLocal]);
 
   const handleCreate = async () => {
@@ -106,6 +123,8 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
         date: toRFC3339WithOffset(dateLocal, "+03:00"),
       };
 
+      console.log("Creating match with payload:", payload);
+
       await createMatchApi(payload);
 
       toast({
@@ -116,7 +135,7 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
       onSuccess();
       onClose();
     } catch (e: any) {
-      console.error(e);
+      console.error("Create match error:", e);
       toast({
         title: "Create match failed",
         description: e?.message ?? "Could not create match",
@@ -136,13 +155,15 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
 
         {/* Home club */}
         <div className="space-y-2">
-          <Label>Home Club</Label>
+          <Label htmlFor="home-club">Home Club</Label>
           <select
+            id="home-club"
             className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
             value={homeClubId}
             onChange={(e) =>
               setHomeClubId(e.target.value ? Number(e.target.value) : "")
             }
+            disabled={submitting}
           >
             <option value="">Select home club</option>
             {clubs.map((c) => (
@@ -155,13 +176,15 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
 
         {/* Away club */}
         <div className="space-y-2 mt-4">
-          <Label>Away Club</Label>
+          <Label htmlFor="away-club">Away Club</Label>
           <select
+            id="away-club"
             className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
             value={awayClubId}
             onChange={(e) =>
               setAwayClubId(e.target.value ? Number(e.target.value) : "")
             }
+            disabled={submitting}
           >
             <option value="">Select away club</option>
             {clubs.map((c) => (
@@ -182,19 +205,35 @@ export function CreateMatchDialog({ open, onClose, onSuccess, clubs }: Props) {
 
         {/* Date */}
         <div className="space-y-2 mt-4">
-          <Label>Date & Time</Label>
+          <Label htmlFor="match-date">Date & Time</Label>
           <input
+            id="match-date"
             type="datetime-local"
             className="w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
             value={dateLocal}
-            onChange={(e) => setDateLocal(e.target.value)}
+            onChange={(e) => {
+              console.log("Date changed to:", e.target.value);
+              setDateLocal(e.target.value);
+            }}
+            disabled={submitting}
+            min={new Date().toISOString().slice(0, 16)} // ✅ Prevent past dates
           />
-          <p className="text-xs text-muted-foreground">
-            Saved as RFC3339:{" "}
-            <span className="font-medium">
-              {dateLocal ? toRFC3339WithOffset(dateLocal) : "—"}
-            </span>
-          </p>
+          {dateLocal && (
+            <p className="text-xs text-muted-foreground">
+              Will be saved as:{" "}
+              <span className="font-medium">
+                {toRFC3339WithOffset(dateLocal)}
+              </span>
+            </p>
+          )}
+        </div>
+
+        {/* Debug info (remove after testing) */}
+        <div className="text-xs text-muted-foreground mt-2 p-2 bg-muted rounded">
+          <div>Home: {homeClubId || "none"}</div>
+          <div>Away: {awayClubId || "none"}</div>
+          <div>Date: {dateLocal || "none"}</div>
+          <div>Can submit: {canSubmit ? "YES" : "NO"}</div>
         </div>
 
         <div className="flex justify-end gap-2 mt-6">
